@@ -48,18 +48,24 @@ internal static class PartyScreenTroopRoutingPatch
     {
         try
         {
-            if (_routeOnClose || !Settings.McmBridge.TryGetClanTroopRouting())
+            if (_routeOnClose || (!Input.IsKeyDown(InputKey.LeftAlt) && !Input.IsKeyDown(InputKey.RightAlt)))
             {
+                return;
+            }
+            if (!Settings.McmBridge.TryGetClanTroopRouting())
+            {
+                Debug.Print("[Bangerlord] Alt + Take All Troops pressed but the clan troop routing option is off");
                 return;
             }
             PartyScreenLogic logic = __instance?.PartyScreenLogic;
             TroopRoster mainRoster = MobileParty.MainParty?.MemberRoster;
-            if (logic == null || mainRoster == null || !IsLootAftermathScreen(logic))
+            if (logic == null || mainRoster == null)
             {
                 return;
             }
-            if (!Input.IsKeyDown(InputKey.LeftAlt) && !Input.IsKeyDown(InputKey.RightAlt))
+            if (!IsAftermathContext(logic, out string context))
             {
+                Debug.Print("[Bangerlord] Troop routing not armed: " + context);
                 return;
             }
             MainRosterBaseline.Clear();
@@ -73,7 +79,8 @@ internal static class PartyScreenTroopRoutingPatch
             }
             TakenTroops.Clear();
             _routeOnClose = true;
-            Debug.Print("[Bangerlord] Alt + Take All Troops on the aftermath screen: troops will be routed to clan parties on Done");
+            Debug.Print("[Bangerlord] Alt + Take All Troops on " + context + ": troops will be routed to clan parties on Done");
+            MBInformationManager.AddQuickInformation(new TextObject("Clan troop routing armed: taken troops go to your clan parties on Done."));
         }
         catch (Exception e)
         {
@@ -245,20 +252,41 @@ internal static class PartyScreenTroopRoutingPatch
         }
     }
 
-    private static bool IsLootAftermathScreen(PartyScreenLogic logic)
+    private static PartyScreenHelper.PartyScreenMode? GetScreenMode(PartyScreenLogic logic)
     {
         try
         {
-            if (PartyScreenModeField == null)
-            {
-                return false;
-            }
-            return PartyScreenModeField.GetValue(logic) is PartyScreenHelper.PartyScreenMode mode && mode == PartyScreenHelper.PartyScreenMode.Loot;
+            return PartyScreenModeField?.GetValue(logic) is PartyScreenHelper.PartyScreenMode mode ? mode : null;
         }
         catch (Exception)
         {
-            return false;
+            return null;
         }
+    }
+
+    private static bool IsAftermathContext(PartyScreenLogic logic, out string context)
+    {
+        PartyScreenHelper.PartyScreenMode? mode = GetScreenMode(logic);
+        if (mode == PartyScreenHelper.PartyScreenMode.Loot)
+        {
+            context = "the post-battle loot screen (mode Loot)";
+            return true;
+        }
+        PartyBase leftParty = logic.LeftOwnerParty;
+        if (leftParty == null)
+        {
+            context = "mode " + mode + " with no left owner (aftermath-style screen)";
+            return true;
+        }
+        IFaction playerFaction = MobileParty.MainParty?.MapFaction;
+        IFaction leftFaction = leftParty.MapFaction;
+        if (playerFaction != null && leftFaction != null && playerFaction.IsAtWarWith(leftFaction))
+        {
+            context = "mode " + mode + " with hostile left owner " + (leftParty.Name?.ToString() ?? "unknown");
+            return true;
+        }
+        context = "mode " + mode + ", left owner " + (leftParty.Name?.ToString() ?? "unknown") + " is not hostile";
+        return false;
     }
 
     private static List<MobileParty> CollectEligibleRecipients(MobileParty mainParty)
