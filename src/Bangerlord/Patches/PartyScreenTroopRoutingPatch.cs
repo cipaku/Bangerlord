@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Bangerlord.Diagnostics;
 using HarmonyLib;
 using Helpers;
 using TaleWorlds.CampaignSystem;
@@ -52,7 +53,34 @@ internal static class PartyScreenTroopRoutingPatch
         MethodInfo dismissDonePrefix = AccessTools.Method(typeof(PartyScreenTroopRoutingPatch), nameof(DismissDoneHandlerPrefix));
         harmony.Patch(dismissDoneTarget, new HarmonyMethod(dismissDonePrefix));
 
-        Debug.Print("[Bangerlord] Patched PartyVM.ExecuteTransferAllOtherTroops, PartyVM.ExecuteTransferAllMainTroops, PartyScreenHelper.DismissDoneHandler and PartyScreenLogic.OnPartyScreenClosed");
+        MethodInfo initTarget = AccessTools.Method(typeof(PartyScreenLogic), "Initialize");
+        MethodInfo initPostfix = AccessTools.Method(typeof(PartyScreenTroopRoutingPatch), nameof(PartyScreenLogicInitializePostfix));
+        harmony.Patch(initTarget, postfix: new HarmonyMethod(initPostfix));
+
+        ModLog.Info("[Bangerlord] Patched PartyVM.ExecuteTransferAllOtherTroops, PartyVM.ExecuteTransferAllMainTroops, PartyScreenHelper.DismissDoneHandler and PartyScreenLogic.OnPartyScreenClosed");
+    }
+
+    private static void PartyScreenLogicInitializePostfix(PartyScreenLogic __instance)
+    {
+        try
+        {
+            PartyBase leftParty = __instance.LeftOwnerParty;
+            Settlement leftSettlement = leftParty?.Settlement;
+            MobileParty leftMobileParty = leftParty?.MobileParty;
+            TroopRoster leftRoster = __instance.MemberRosters != null && __instance.MemberRosters.Length > 0 ? __instance.MemberRosters[0] : null;
+            ModLog.Info("[Bangerlord] Party screen opened: mode=" + GetScreenMode(__instance)
+                + ", leftOwner=" + (leftParty != null ? leftParty.Name?.ToString() ?? "non-null" : "null")
+                + ", leftSettlement=" + (leftSettlement != null ? leftSettlement.Name?.ToString() ?? "non-null" : "null")
+                + ", leftSettlementOwnerIsPlayer=" + (leftSettlement != null && leftSettlement.OwnerClan == Clan.PlayerClan)
+                + ", garrisonComponent=" + (leftMobileParty != null && leftMobileParty.GarrisonPartyComponent != null)
+                + ", isGarrison=" + (leftMobileParty != null && leftMobileParty.IsGarrison)
+                + ", leftRosterCount=" + (leftRoster != null ? leftRoster.Count : -1)
+                + ", currentSettlement=" + (Hero.MainHero?.CurrentSettlement?.Name?.ToString() ?? "null"));
+        }
+        catch (Exception e)
+        {
+            ModLog.Info("[Bangerlord] Party screen init logging failed: " + e);
+        }
     }
 
     private static void ExecuteTransferAllOtherTroopsPrefix(PartyVM __instance)
@@ -71,7 +99,7 @@ internal static class PartyScreenTroopRoutingPatch
             {
                 if (leftAlt || rightAlt)
                 {
-                    Debug.Print("[Bangerlord] Alt + Take All Troops pressed but all troop routing options are off");
+                    ModLog.Info("[Bangerlord] Alt + Take All Troops pressed but all troop routing options are off");
                 }
                 return;
             }
@@ -85,13 +113,13 @@ internal static class PartyScreenTroopRoutingPatch
             {
                 if (leftAlt || rightAlt)
                 {
-                    Debug.Print("[Bangerlord] Troop routing not armed: " + context);
+                    ModLog.Info("[Bangerlord] Troop routing not armed: " + context);
                 }
                 return;
             }
             if (!leftAlt && !rightAlt)
             {
-                Debug.Print("[Bangerlord] Take All Troops pressed on " + context + " without Alt (leftAlt=" + leftAlt + ", rightAlt=" + rightAlt + "); hold Alt to route troops to clan parties");
+                ModLog.Info("[Bangerlord] Take All Troops pressed on " + context + " without Alt (leftAlt=" + leftAlt + ", rightAlt=" + rightAlt + "); hold Alt to route troops to clan parties");
                 return;
             }
             MainRosterBaseline.Clear();
@@ -105,12 +133,12 @@ internal static class PartyScreenTroopRoutingPatch
             }
             TakenTroops.Clear();
             _routeOnClose = true;
-            Debug.Print("[Bangerlord] Alt + Take All Troops on " + context + ": troops will be routed to clan parties on Done");
+            ModLog.Info("[Bangerlord] Alt + Take All Troops on " + context + ": troops will be routed to clan parties on Done");
             MBInformationManager.AddQuickInformation(new TextObject("Clan troop routing armed: taken troops go to your clan parties on Done."));
         }
         catch (Exception e)
         {
-            Debug.Print("[Bangerlord] Troop routing prefix failed: " + e);
+            ModLog.Info("[Bangerlord] Troop routing prefix failed: " + e);
         }
     }
 
@@ -162,11 +190,11 @@ internal static class PartyScreenTroopRoutingPatch
             {
                 total += record.Number;
             }
-            Debug.Print("[Bangerlord] Recorded " + total + " troops for clan-party routing on Done");
+            ModLog.Info("[Bangerlord] Recorded " + total + " troops for clan-party routing on Done");
         }
         catch (Exception e)
         {
-            Debug.Print("[Bangerlord] Troop routing postfix failed: " + e);
+            ModLog.Info("[Bangerlord] Troop routing postfix failed: " + e);
             ResetState();
         }
     }
@@ -187,7 +215,7 @@ internal static class PartyScreenTroopRoutingPatch
             }
             if (!Input.IsKeyDown(InputKey.LeftAlt) && !Input.IsKeyDown(InputKey.RightAlt))
             {
-                Debug.Print("[Bangerlord] Dismiss All Troops pressed on your party screen without Alt (leftAlt=" + Input.IsKeyDown(InputKey.LeftAlt) + ", rightAlt=" + Input.IsKeyDown(InputKey.RightAlt) + "); hold Alt to send the troops to clan parties instead of dismissing them");
+                ModLog.Info("[Bangerlord] Dismiss All Troops pressed on your party screen without Alt (leftAlt=" + Input.IsKeyDown(InputKey.LeftAlt) + ", rightAlt=" + Input.IsKeyDown(InputKey.RightAlt) + "); hold Alt to send the troops to clan parties instead of dismissing them");
                 return;
             }
             MainRosterBaseline.Clear();
@@ -202,12 +230,12 @@ internal static class PartyScreenTroopRoutingPatch
             TakenTroops.Clear();
             _dismissRoutingArmed = true;
             _routeOnClose = true;
-            Debug.Print("[Bangerlord] Alt + Dismiss All Troops on your party screen: troops will be sent to clan parties on Done instead of being dismissed");
+            ModLog.Info("[Bangerlord] Alt + Dismiss All Troops on your party screen: troops will be sent to clan parties on Done instead of being dismissed");
             MBInformationManager.AddQuickInformation(new TextObject("Clan troop routing armed: dismissed troops go to your clan parties on Done."));
         }
         catch (Exception e)
         {
-            Debug.Print("[Bangerlord] Troop routing dismiss prefix failed: " + e);
+            ModLog.Info("[Bangerlord] Troop routing dismiss prefix failed: " + e);
         }
     }
 
@@ -243,7 +271,7 @@ internal static class PartyScreenTroopRoutingPatch
             }
             if (TakenTroops.Count == 0)
             {
-                Debug.Print("[Bangerlord] Dismiss routing: no transferable troops were moved, staying vanilla");
+                ModLog.Info("[Bangerlord] Dismiss routing: no transferable troops were moved, staying vanilla");
                 ResetState();
                 return;
             }
@@ -252,11 +280,11 @@ internal static class PartyScreenTroopRoutingPatch
             {
                 total += record.Number;
             }
-            Debug.Print("[Bangerlord] Recorded " + total + " dismissed troops for clan-party routing on Done");
+            ModLog.Info("[Bangerlord] Recorded " + total + " dismissed troops for clan-party routing on Done");
         }
         catch (Exception e)
         {
-            Debug.Print("[Bangerlord] Troop routing dismiss postfix failed: " + e);
+            ModLog.Info("[Bangerlord] Troop routing dismiss postfix failed: " + e);
             ResetState();
         }
     }
@@ -285,11 +313,11 @@ internal static class PartyScreenTroopRoutingPatch
                 mainRoster.AddToCounts(element.Character, element.Number, false, element.WoundedNumber, 0, true, -1);
                 restored += element.Number;
             }
-            Debug.Print("[Bangerlord] Dismiss routing: restored " + restored + " troops to your party for distribution");
+            ModLog.Info("[Bangerlord] Dismiss routing: restored " + restored + " troops to your party for distribution");
         }
         catch (Exception e)
         {
-            Debug.Print("[Bangerlord] Dismiss routing restore failed: " + e);
+            ModLog.Info("[Bangerlord] Dismiss routing restore failed: " + e);
         }
     }
 
@@ -308,7 +336,7 @@ internal static class PartyScreenTroopRoutingPatch
         }
         catch (Exception e)
         {
-            Debug.Print("[Bangerlord] Troop routing distribution failed: " + e);
+            ModLog.Info("[Bangerlord] Troop routing distribution failed: " + e);
         }
         finally
         {
@@ -327,7 +355,7 @@ internal static class PartyScreenTroopRoutingPatch
         List<MobileParty> recipients = CollectEligibleRecipients(mainParty);
         if (recipients.Count == 0)
         {
-            Debug.Print("[Bangerlord] Troop routing: no eligible clan party found, troops stay with the player");
+            ModLog.Info("[Bangerlord] Troop routing: no eligible clan party found, troops stay with the player");
             MBInformationManager.AddQuickInformation(new TextObject("No eligible clan party could receive the troops; they stayed in your party."));
             return;
         }
@@ -403,14 +431,14 @@ internal static class PartyScreenTroopRoutingPatch
             }
             message.SetTextVariable("MOVED", movedTotal);
             MBInformationManager.AddQuickInformation(message);
-            Debug.Print("[Bangerlord] Routed " + movedTotal + " troops to clan parties (" + leftoverTotal + " stayed with the player)");
+            ModLog.Info("[Bangerlord] Routed " + movedTotal + " troops to clan parties (" + leftoverTotal + " stayed with the player)");
         }
         else if (leftoverTotal > 0)
         {
             TextObject message = new TextObject("Your clan parties had no room for the {LEFTOVER} taken troops; they stayed with you.");
             message.SetTextVariable("LEFTOVER", leftoverTotal);
             MBInformationManager.AddQuickInformation(message);
-            Debug.Print("[Bangerlord] Troop routing: no room in any clan party, " + leftoverTotal + " troops stayed with the player");
+            ModLog.Info("[Bangerlord] Troop routing: no room in any clan party, " + leftoverTotal + " troops stayed with the player");
         }
     }
 
@@ -463,14 +491,13 @@ internal static class PartyScreenTroopRoutingPatch
         if (garrison != null)
         {
             bool ownerIsPlayer = settlement != null && settlement.OwnerClan == Clan.PlayerClan;
-            bool looksLikeGarrison = garrisonParty != null && (garrisonParty.GarrisonPartyComponent != null || garrisonParty.IsGarrison);
             debugInfo = "left owner=" + (garrison.Name?.ToString() ?? "non-null")
                 + ", settlement=" + (settlement != null ? settlement.Name?.ToString() ?? "non-null" : "null")
                 + ", ownerClanIsPlayer=" + ownerIsPlayer
                 + ", garrisonComponent=" + (garrisonParty != null && garrisonParty.GarrisonPartyComponent != null)
                 + ", isGarrison=" + (garrisonParty != null && garrisonParty.IsGarrison)
                 + ", mode=" + mode;
-            if (settlement != null && garrisonParty != null && ownerIsPlayer && looksLikeGarrison)
+            if (settlement != null && garrisonParty != null && ownerIsPlayer)
             {
                 garrisonName = settlement.Name?.ToString() ?? "unknown";
                 return true;
@@ -483,10 +510,12 @@ internal static class PartyScreenTroopRoutingPatch
             + ", mode=" + mode;
         if (currentSettlement != null && currentSettlement.Town != null
             && currentSettlement.OwnerClan == Clan.PlayerClan
-            && mode == PartyScreenHelper.PartyScreenMode.TroopsManage)
+            && (mode == PartyScreenHelper.PartyScreenMode.TroopsManage
+                || mode == PartyScreenHelper.PartyScreenMode.Normal
+                || mode == null))
         {
             garrisonName = currentSettlement.Name?.ToString() ?? "unknown";
-            debugInfo = "left owner=null; armed via current settlement " + garrisonName + " (mode TroopsManage)";
+            debugInfo = "left owner=null; armed via current settlement " + garrisonName + " (mode " + mode + ")";
             return true;
         }
         return false;
