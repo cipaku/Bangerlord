@@ -53,13 +53,7 @@ internal static class PartyScreenTroopRoutingPatch
             }
             PartyScreenLogic logic = __instance?.PartyScreenLogic;
             TroopRoster mainRoster = MobileParty.MainParty?.MemberRoster;
-            if (logic == null || mainRoster == null)
-            {
-                return;
-            }
-            bool isPartyExchange = logic.LeftOwnerParty != null && logic.LeftOwnerParty.MobileParty != null;
-            bool isLootAftermath = IsLootAftermathScreen(logic);
-            if (!isPartyExchange && !isLootAftermath)
+            if (logic == null || mainRoster == null || !IsLootAftermathScreen(logic))
             {
                 return;
             }
@@ -78,7 +72,7 @@ internal static class PartyScreenTroopRoutingPatch
             }
             TakenTroops.Clear();
             _routeOnClose = true;
-            Debug.Print("[Bangerlord] Alt + Take All Troops (" + (isLootAftermath ? "aftermath" : "exchange with " + logic.LeftOwnerParty.Name) + "): troops will be routed to clan parties on Done");
+            Debug.Print("[Bangerlord] Alt + Take All Troops on the aftermath screen: troops will be routed to clan parties on Done");
         }
         catch (Exception e)
         {
@@ -153,7 +147,7 @@ internal static class PartyScreenTroopRoutingPatch
         {
             if (!fromCancel)
             {
-                DistributeTakenTroops(__instance);
+                DistributeTakenTroops();
             }
         }
         catch (Exception e)
@@ -166,7 +160,7 @@ internal static class PartyScreenTroopRoutingPatch
         }
     }
 
-    private static void DistributeTakenTroops(PartyScreenLogic logic)
+    private static void DistributeTakenTroops()
     {
         MobileParty mainParty = MobileParty.MainParty;
         TroopRoster mainRoster = mainParty?.MemberRoster;
@@ -174,7 +168,7 @@ internal static class PartyScreenTroopRoutingPatch
         {
             return;
         }
-        List<MobileParty> recipients = CollectEligibleRecipients(logic, mainParty);
+        List<MobileParty> recipients = CollectEligibleRecipients(mainParty);
         if (recipients.Count == 0)
         {
             Debug.Print("[Bangerlord] Troop routing: no eligible clan party found, troops stay with the player");
@@ -260,7 +254,7 @@ internal static class PartyScreenTroopRoutingPatch
         }
     }
 
-    private static List<MobileParty> CollectEligibleRecipients(PartyScreenLogic logic, MobileParty mainParty)
+    private static List<MobileParty> CollectEligibleRecipients(MobileParty mainParty)
     {
         List<MobileParty> recipients = new List<MobileParty>();
         foreach (WarPartyComponent component in Clan.PlayerClan.WarPartyComponents)
@@ -268,7 +262,6 @@ internal static class PartyScreenTroopRoutingPatch
             MobileParty candidate = component?.MobileParty;
             if (candidate == null
                 || candidate == mainParty
-                || candidate.Party == logic?.LeftOwnerParty
                 || candidate.LeaderHero == null
                 || candidate.MapEvent != null
                 || candidate.BesiegedSettlement != null

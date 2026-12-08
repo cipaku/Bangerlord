@@ -92,7 +92,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Alt + Take All Troops routes troops to clan parties",
         Order = 4,
         RequireRestart = false,
-        HintText = "When enabled, holding Alt while pressing the Transfer All Troops button (or the Take All Troops [Q] hotkey) sends the taken troops to your clan's NPC parties instead of to you. Works both in the troop-exchange screen when talking to a party and in the post-battle Aftermath screen. Parties that are in a fight, in a siege or plundering a village are skipped, the nearest eligible party is filled first, and troops that do not fit anywhere stay in your party. Disabled by default.")]
+        HintText = "When enabled, holding Alt while pressing the Transfer All Troops button (or the Take All Troops hotkey, whatever key it is bound to) in the post-battle Aftermath screen sends the taken troops to your clan's NPC parties instead of to you. Parties that are in a fight, in a siege or plundering a village are skipped, the nearest eligible party is filled first, and troops that do not fit anywhere stay in your party. Disabled by default.")]
     [SettingPropertyGroup("General")]
     public bool ClanTroopRouting
     {
