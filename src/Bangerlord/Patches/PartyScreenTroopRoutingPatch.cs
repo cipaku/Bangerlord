@@ -480,12 +480,27 @@ internal static class PartyScreenTroopRoutingPatch
         return false;
     }
 
+    private static Settlement ResolveGarrisonSettlement(MobileParty garrisonParty)
+    {
+        Settlement fromComponent = (garrisonParty?.PartyComponent as GarrisonPartyComponent)?.Settlement;
+        if (fromComponent != null)
+        {
+            return fromComponent;
+        }
+        Settlement fromCurrent = garrisonParty?.CurrentSettlement;
+        if (fromCurrent != null)
+        {
+            return fromCurrent;
+        }
+        return garrisonParty?.HomeSettlement;
+    }
+
     private static bool IsPlayerGarrisonScreen(PartyScreenLogic logic, out string garrisonName, out string debugInfo)
     {
         garrisonName = null;
         PartyBase garrison = logic.LeftOwnerParty;
-        Settlement settlement = garrison?.Settlement;
         MobileParty garrisonParty = garrison?.MobileParty;
+        Settlement settlement = ResolveGarrisonSettlement(garrisonParty);
         Settlement currentSettlement = Hero.MainHero?.CurrentSettlement;
         PartyScreenHelper.PartyScreenMode? mode = GetScreenMode(logic);
         if (garrison != null)
@@ -497,7 +512,7 @@ internal static class PartyScreenTroopRoutingPatch
                 + ", garrisonComponent=" + (garrisonParty != null && garrisonParty.GarrisonPartyComponent != null)
                 + ", isGarrison=" + (garrisonParty != null && garrisonParty.IsGarrison)
                 + ", mode=" + mode;
-            if (settlement != null && garrisonParty != null && ownerIsPlayer)
+            if (garrisonParty != null && settlement != null && ownerIsPlayer)
             {
                 garrisonName = settlement.Name?.ToString() ?? "unknown";
                 return true;
