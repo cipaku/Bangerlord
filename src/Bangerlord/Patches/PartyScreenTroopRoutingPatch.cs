@@ -172,6 +172,7 @@ internal static class PartyScreenTroopRoutingPatch
         if (recipients.Count == 0)
         {
             Debug.Print("[Bangerlord] Troop routing: no eligible clan party found, troops stay with the player");
+            MBInformationManager.AddQuickInformation(new TextObject("No eligible clan party could receive the troops; they stayed in your party."));
             return;
         }
         recipients.Sort((a, b) => DistanceTo(a, mainParty).CompareTo(DistanceTo(b, mainParty)));
@@ -235,6 +236,13 @@ internal static class PartyScreenTroopRoutingPatch
             message.SetTextVariable("MOVED", movedTotal);
             MBInformationManager.AddQuickInformation(message);
             Debug.Print("[Bangerlord] Routed " + movedTotal + " troops to clan parties (" + leftoverTotal + " stayed with the player)");
+        }
+        else if (leftoverTotal > 0)
+        {
+            TextObject message = new TextObject("Your clan parties had no room for the {LEFTOVER} taken troops; they stayed with you.");
+            message.SetTextVariable("LEFTOVER", leftoverTotal);
+            MBInformationManager.AddQuickInformation(message);
+            Debug.Print("[Bangerlord] Troop routing: no room in any clan party, " + leftoverTotal + " troops stayed with the player");
         }
     }
 
