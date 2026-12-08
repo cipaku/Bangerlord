@@ -48,11 +48,22 @@ internal static class PartyScreenTroopRoutingPatch
     {
         try
         {
-            if (_routeOnClose || (!Input.IsKeyDown(InputKey.LeftAlt) && !Input.IsKeyDown(InputKey.RightAlt)))
+            if (_routeOnClose)
             {
                 return;
             }
-            if (!Settings.McmBridge.TryGetClanTroopRouting())
+            bool leftAlt = Input.IsKeyDown(InputKey.LeftAlt);
+            bool rightAlt = Input.IsKeyDown(InputKey.RightAlt);
+            bool routingEnabled = Settings.McmBridge.TryGetClanTroopRouting();
+            if (!leftAlt && !rightAlt)
+            {
+                if (routingEnabled)
+                {
+                    Debug.Print("[Bangerlord] Take All Troops pressed without Alt (leftAlt=" + leftAlt + ", rightAlt=" + rightAlt + "); hold Alt to route taken troops to clan parties");
+                }
+                return;
+            }
+            if (!routingEnabled)
             {
                 Debug.Print("[Bangerlord] Alt + Take All Troops pressed but the clan troop routing option is off");
                 return;
