@@ -28,6 +28,18 @@ internal static class McmBridge
         }
     }
 
+    public static bool TryGetClanPartiesFormArmies()
+    {
+        try
+        {
+            return McmSettingReader.ClanPartiesFormArmies;
+        }
+        catch (Exception)
+        {
+            return true;
+        }
+    }
+
     public static bool TryGetPerksWorkAtSea()
     {
         try
@@ -46,6 +58,8 @@ internal static class McmSettingReader
     public static bool CoastalEmbark => BangerlordSettings.Instance?.CoastalEmbark ?? true;
 
     public static bool PerksPlayerOnly => BangerlordSettings.Instance?.PerksPlayerOnly ?? false;
+
+    public static bool ClanPartiesFormArmies => BangerlordSettings.Instance?.ClanPartiesFormArmies ?? true;
 
     public static bool PerksWorkAtSea => BangerlordSettings.Instance?.PerksWorkAtSea ?? true;
 }

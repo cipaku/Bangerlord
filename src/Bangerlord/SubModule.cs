@@ -18,6 +18,7 @@ public class SubModule : MBSubModuleBase
             Patches.NavalPartyNavigationModelPatch.Apply(harmony);
             Patches.CheckTransitionParallelPatch.Apply(harmony);
             Patches.PerkHelperPatch.Apply(harmony);
+            Patches.ArmyCreationPatch.Apply(harmony);
         }
         catch (Exception e)
         {

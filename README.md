@@ -13,6 +13,9 @@ Vanilla disables or halves three prisoner-escape perks while the party is at sea
 - **Keen Sight** (Scouting) — "land only" in vanilla
 - **Ransom Broker** (Roguery) — "reduced effect at sea" in vanilla
 
+### Player clan parties form armies
+Vanilla never lets the AI-led parties of your clan (relatives, companions) form armies — only actual clan leaders can, and your clan's leader is you. With Bangerlord they behave exactly like lords of AI clans: when the kingdom is at war and the conditions are right, they raise an army of their own, calling nearby lord parties and spending **your clan's influence** to create and maintain it. Your own party is never drafted, and every vanilla gate (influence cost, food, army quota, distance, strength) still applies.
+
 ## Requirements
 
 - Mount & Blade II: Bannerlord **v1.5.x** with the **War Sails** DLC (NavalDLC is required)
@@ -25,6 +28,7 @@ Vanilla disables or halves three prisoner-escape perks while the party is at sea
 | Apply prisoner perks to the player party only | OFF | Every party benefits equally (vanilla-fair) |
 | Coastal embark (player fleet) | ON | Vanilla rules: only NPC parties sail from coasts |
 | Prisoner-escape perks work at sea | ON | Vanilla: perks disabled/halved at sea |
+| Player clan parties can form armies | ON | Vanilla: only clan leaders (for your clan, that is you) can form armies |
 
 Both toggles apply live — no campaign restart needed.
 
