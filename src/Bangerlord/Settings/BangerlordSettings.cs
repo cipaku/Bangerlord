@@ -13,6 +13,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
 
     private bool _perksPlayerOnly = false;
     private bool _clanPartiesFormArmies = false;
+    private bool _clanTroopRouting = false;
     private bool _coastalEmbark = true;
     private bool _perksWorkAtSea = true;
 
@@ -83,6 +84,24 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
             if (_clanPartiesFormArmies != value)
             {
                 _clanPartiesFormArmies = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyBool("Alt + Take All Troops routes troops to clan parties",
+        Order = 4,
+        RequireRestart = false,
+        HintText = "When enabled, holding Alt while pressing the Transfer All Troops button (or the Take All Troops [Q] hotkey) in the troop-exchange screen sends the taken troops to your clan's NPC parties instead of to you. Parties that are in a fight, in a siege or plundering a village are skipped, the nearest eligible party is filled first, and troops that do not fit anywhere stay in your party. Disabled by default.")]
+    [SettingPropertyGroup("General")]
+    public bool ClanTroopRouting
+    {
+        get => _clanTroopRouting;
+        set
+        {
+            if (_clanTroopRouting != value)
+            {
+                _clanTroopRouting = value;
                 OnPropertyChanged();
             }
         }

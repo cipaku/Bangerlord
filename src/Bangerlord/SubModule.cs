@@ -19,6 +19,7 @@ public class SubModule : MBSubModuleBase
             Patches.CheckTransitionParallelPatch.Apply(harmony);
             Patches.PerkHelperPatch.Apply(harmony);
             Patches.ArmyCreationPatch.Apply(harmony);
+            Patches.PartyScreenTroopRoutingPatch.Apply(harmony);
         }
         catch (Exception e)
         {
