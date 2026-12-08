@@ -428,7 +428,8 @@ internal static class PartyScreenTroopRoutingPatch
 
     private static bool TryArm(PartyScreenLogic logic, bool clanRouting, bool garrisonRouting, out string context)
     {
-        if (IsPlayerGarrisonScreen(logic, out string garrisonName))
+        bool isPlayerGarrison = IsPlayerGarrisonScreen(logic, out string garrisonName, out string garrisonDebug);
+        if (isPlayerGarrison)
         {
             if (garrisonRouting)
             {
@@ -440,28 +441,55 @@ internal static class PartyScreenTroopRoutingPatch
         }
         if (clanRouting)
         {
-            return IsAftermathContext(logic, out context);
+            if (IsAftermathContext(logic, out context))
+            {
+                return true;
+            }
+            context += "; garrison check: " + garrisonDebug;
+            return false;
         }
-        context = "mode " + GetScreenMode(logic) + ", left owner is not one of your garrisons and the aftermath routing option is off";
+        context = "mode " + GetScreenMode(logic) + ", garrison check: " + garrisonDebug + "; the aftermath routing option is off";
         return false;
     }
 
-    private static bool IsPlayerGarrisonScreen(PartyScreenLogic logic, out string garrisonName)
+    private static bool IsPlayerGarrisonScreen(PartyScreenLogic logic, out string garrisonName, out string debugInfo)
     {
         garrisonName = null;
         PartyBase garrison = logic.LeftOwnerParty;
         Settlement settlement = garrison?.Settlement;
         MobileParty garrisonParty = garrison?.MobileParty;
-        if (settlement == null || garrisonParty == null || settlement.OwnerClan != Clan.PlayerClan)
+        Settlement currentSettlement = Hero.MainHero?.CurrentSettlement;
+        PartyScreenHelper.PartyScreenMode? mode = GetScreenMode(logic);
+        if (garrison != null)
         {
+            bool ownerIsPlayer = settlement != null && settlement.OwnerClan == Clan.PlayerClan;
+            bool looksLikeGarrison = garrisonParty != null && (garrisonParty.GarrisonPartyComponent != null || garrisonParty.IsGarrison);
+            debugInfo = "left owner=" + (garrison.Name?.ToString() ?? "non-null")
+                + ", settlement=" + (settlement != null ? settlement.Name?.ToString() ?? "non-null" : "null")
+                + ", ownerClanIsPlayer=" + ownerIsPlayer
+                + ", garrisonComponent=" + (garrisonParty != null && garrisonParty.GarrisonPartyComponent != null)
+                + ", isGarrison=" + (garrisonParty != null && garrisonParty.IsGarrison)
+                + ", mode=" + mode;
+            if (settlement != null && garrisonParty != null && ownerIsPlayer && looksLikeGarrison)
+            {
+                garrisonName = settlement.Name?.ToString() ?? "unknown";
+                return true;
+            }
             return false;
         }
-        if (garrisonParty.GarrisonPartyComponent == null && !garrisonParty.IsGarrison)
+        debugInfo = "left owner=null, currentSettlement=" + (currentSettlement != null ? currentSettlement.Name?.ToString() ?? "non-null" : "null")
+            + ", currentSettlementOwnerIsPlayer=" + (currentSettlement != null && currentSettlement.OwnerClan == Clan.PlayerClan)
+            + ", currentSettlementHasTown=" + (currentSettlement != null && currentSettlement.Town != null)
+            + ", mode=" + mode;
+        if (currentSettlement != null && currentSettlement.Town != null
+            && currentSettlement.OwnerClan == Clan.PlayerClan
+            && mode == PartyScreenHelper.PartyScreenMode.TroopsManage)
         {
-            return false;
+            garrisonName = currentSettlement.Name?.ToString() ?? "unknown";
+            debugInfo = "left owner=null; armed via current settlement " + garrisonName + " (mode TroopsManage)";
+            return true;
         }
-        garrisonName = settlement.Name?.ToString() ?? "unknown";
-        return true;
+        return false;
     }
 
     private static bool IsAftermathContext(PartyScreenLogic logic, out string context)
