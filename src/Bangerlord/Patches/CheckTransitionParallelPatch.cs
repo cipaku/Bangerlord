@@ -32,7 +32,8 @@ internal static class CheckTransitionParallelPatch
                 object branchTarget = codes[i + 1].operand;
                 List<CodeInstruction> patched = new List<CodeInstruction>(codes.Count + 2);
                 patched.AddRange(codes.Take(i - 1));
-                patched.Add(new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(CheckTransitionParallelPatch), nameof(MainPartyEmbarkBlocked))));
+                patched.Add(new CodeInstruction(OpCodes.Ldarg_0));
+                patched.Add(new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(CheckTransitionParallelPatch), nameof(ShouldRunVanillaGuard))));
                 patched.Add(new CodeInstruction(OpCodes.Brfalse, branchTarget));
                 patched.AddRange(codes.Skip(i + 2));
                 Debug.Print("[Bangerlord] CheckTransitionParallel: main-party embark guard now routed through the MCM toggle.");
@@ -43,8 +44,8 @@ internal static class CheckTransitionParallelPatch
         return codes;
     }
 
-    private static bool MainPartyEmbarkBlocked()
+    private static bool ShouldRunVanillaGuard(MobileParty party)
     {
-        return !Settings.McmBridge.TryGetCoastalEmbark();
+        return party != null && party.IsMainParty && !Settings.McmBridge.TryGetCoastalEmbark();
     }
 }
