@@ -35,14 +35,18 @@ internal static class ArmyCreationPatch
         {
             return;
         }
-        if (CanClanPartyCreateArmy(__instance, mobileParty, out MBList<MobileParty> members))
+        if (mobileParty.Army != null || mobileParty.MapEvent != null)
+        {
+            return;
+        }
+        if (CanClanPartyCreateArmy(mobileParty, out MBList<MobileParty> members))
         {
             possibleArmyMembers = members;
             __result = true;
         }
     }
 
-    private static bool CanClanPartyCreateArmy(DefaultArmyManagementCalculationModel model, MobileParty mobileParty, out MBList<MobileParty> possibleArmyMembers)
+    private static bool CanClanPartyCreateArmy(MobileParty mobileParty, out MBList<MobileParty> possibleArmyMembers)
     {
         possibleArmyMembers = new MBList<MobileParty>();
         if (!(mobileParty.MapFaction is Kingdom kingdom)
