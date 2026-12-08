@@ -24,6 +24,7 @@ internal static class PartyScreenTroopRoutingPatch
         public int Wounded;
     }
 
+    private static readonly FieldInfo PartyScreenModeField = AccessTools.Field(typeof(PartyScreenLogic), "_partyScreenMode");
     private static readonly Dictionary<CharacterObject, (int Number, int Wounded)> MainRosterBaseline = new Dictionary<CharacterObject, (int, int)>();
     private static readonly List<TakenTroopsRecord> TakenTroops = new List<TakenTroopsRecord>();
     private static bool _routeOnClose;
@@ -52,7 +53,13 @@ internal static class PartyScreenTroopRoutingPatch
             }
             PartyScreenLogic logic = __instance?.PartyScreenLogic;
             TroopRoster mainRoster = MobileParty.MainParty?.MemberRoster;
-            if (logic?.LeftOwnerParty == null || logic.LeftOwnerParty.MobileParty == null || mainRoster == null)
+            if (logic == null || mainRoster == null)
+            {
+                return;
+            }
+            bool isPartyExchange = logic.LeftOwnerParty != null && logic.LeftOwnerParty.MobileParty != null;
+            bool isLootAftermath = IsLootAftermathScreen(logic);
+            if (!isPartyExchange && !isLootAftermath)
             {
                 return;
             }
@@ -71,7 +78,7 @@ internal static class PartyScreenTroopRoutingPatch
             }
             TakenTroops.Clear();
             _routeOnClose = true;
-            Debug.Print("[Bangerlord] Alt + Take All Troops: troops taken from " + logic.LeftOwnerParty.Name + " will be routed to clan parties on Done");
+            Debug.Print("[Bangerlord] Alt + Take All Troops (" + (isLootAftermath ? "aftermath" : "exchange with " + logic.LeftOwnerParty.Name) + "): troops will be routed to clan parties on Done");
         }
         catch (Exception e)
         {
@@ -234,6 +241,22 @@ internal static class PartyScreenTroopRoutingPatch
             message.SetTextVariable("MOVED", movedTotal);
             MBInformationManager.AddQuickInformation(message);
             Debug.Print("[Bangerlord] Routed " + movedTotal + " troops to clan parties (" + leftoverTotal + " stayed with the player)");
+        }
+    }
+
+    private static bool IsLootAftermathScreen(PartyScreenLogic logic)
+    {
+        try
+        {
+            if (PartyScreenModeField == null)
+            {
+                return false;
+            }
+            return PartyScreenModeField.GetValue(logic) is PartyScreenHelper.PartyScreenMode mode && mode == PartyScreenHelper.PartyScreenMode.Loot;
+        }
+        catch (Exception)
+        {
+            return false;
         }
     }
 

@@ -17,7 +17,11 @@ Vanilla disables or halves three prisoner-escape perks while the party is at sea
 Vanilla never lets the AI-led parties of your clan (relatives, companions) form armies — only actual clan leaders can, and your clan's leader is you. With this option enabled they behave exactly like lords of AI clans: when the kingdom is at war and the conditions are right, they raise an army of their own, calling nearby lord parties and spending **your clan's influence** to create and maintain it. Your own party is never drafted, and every vanilla gate (influence cost, food, army quota, distance, strength) still applies. The option starts **off**, so installing the mod leaves clan party behavior vanilla until you turn it on.
 
 ### Alt + Take All Troops routes troops to clan parties (off by default)
-When you talk to one of your clan's parties and open the troop-exchange screen, hold **Alt** and press the vanilla **Transfer All Troops** button (or the **Take All Troops [Q]** hotkey): the taken troops are sent to your clan's NPC parties instead of to you. Parties that are in a fight, in a siege or plundering a village are skipped; the nearest eligible party is filled up to its size limit first, then the next one; whatever does not fit stays in your party. The troops leave the other party exactly as the vanilla button does — they only end up in your relatives' and companions' parties instead of yours. Pressing the button **without** Alt keeps the vanilla behavior (troops come to you).
+Hold **Alt** and press the vanilla **Transfer All Troops** button (or the **Take All Troops [Q]** hotkey) in either of these screens and the taken troops are sent to your clan's NPC parties instead of to you:
+- the troop-exchange screen when you talk to one of your clan's parties
+- the post-battle **Aftermath** screen, including enemy-held prisoners you take as troops
+
+Parties that are in a fight, in a siege or plundering a village are skipped; the nearest eligible party is filled up to its size limit first, then the next one; whatever does not fit stays in your party. Pressing the button **without** Alt keeps the vanilla behavior (troops come to you).
 
 ## Requirements
 
@@ -32,7 +36,7 @@ When you talk to one of your clan's parties and open the troop-exchange screen, 
 | Coastal embark (player fleet) | ON | Vanilla rules: only NPC parties sail from coasts |
 | Prisoner-escape perks work at sea | ON | Vanilla: perks disabled/halved at sea |
 | Player clan parties can form armies | OFF | Vanilla: only clan leaders (for your clan, that is you) can form armies — enable this to let your relatives and companions raise armies too |
-| Alt + Take All Troops routes troops to clan parties | OFF | Vanilla: Transfer All Troops always brings the troops to your own party |
+| Alt + Take All Troops routes troops to clan parties | OFF | Vanilla: Transfer All Troops always brings the troops to your own party (works in the exchange screen and the post-battle Aftermath screen when on) |
 
 All options apply live — no campaign restart needed.
 
