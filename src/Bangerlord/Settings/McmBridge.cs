@@ -36,7 +36,7 @@ internal static class McmBridge
         }
         catch (Exception)
         {
-            return true;
+            return false;
         }
     }
 
@@ -59,7 +59,7 @@ internal static class McmSettingReader
 
     public static bool PerksPlayerOnly => BangerlordSettings.Instance?.PerksPlayerOnly ?? false;
 
-    public static bool ClanPartiesFormArmies => BangerlordSettings.Instance?.ClanPartiesFormArmies ?? true;
+    public static bool ClanPartiesFormArmies => BangerlordSettings.Instance?.ClanPartiesFormArmies ?? false;
 
     public static bool PerksWorkAtSea => BangerlordSettings.Instance?.PerksWorkAtSea ?? true;
 }

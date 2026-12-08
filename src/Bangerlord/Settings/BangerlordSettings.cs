@@ -12,7 +12,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     public override string FormatType => "json";
 
     private bool _perksPlayerOnly = false;
-    private bool _clanPartiesFormArmies = true;
+    private bool _clanPartiesFormArmies = false;
     private bool _coastalEmbark = true;
     private bool _perksWorkAtSea = true;
 
@@ -73,7 +73,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Player clan parties can form armies",
         Order = 3,
         RequireRestart = false,
-        HintText = "When enabled, parties of your clan led by relatives or companions form and lead armies exactly like lords of AI clans do, spending your clan's influence to raise and maintain them. Your own party is never drafted into their armies. Requires your clan to be in a kingdom. Enabled by default.")]
+        HintText = "When enabled, parties of your clan led by relatives or companions form and lead armies exactly like lords of AI clans do, spending your clan's influence to raise and maintain them. Your own party is never drafted into their armies. Requires your clan to be in a kingdom. Disabled by default.")]
     [SettingPropertyGroup("General")]
     public bool ClanPartiesFormArmies
     {
