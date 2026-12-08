@@ -8,6 +8,7 @@ using TaleWorlds.CampaignSystem.CampaignBehaviors;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Party.PartyComponents;
 using TaleWorlds.CampaignSystem.Roster;
+using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.CampaignSystem.ViewModelCollection.Party;
 using TaleWorlds.Core;
 using TaleWorlds.InputSystem;
@@ -54,18 +55,19 @@ internal static class PartyScreenTroopRoutingPatch
             }
             bool leftAlt = Input.IsKeyDown(InputKey.LeftAlt);
             bool rightAlt = Input.IsKeyDown(InputKey.RightAlt);
-            bool routingEnabled = Settings.McmBridge.TryGetClanTroopRouting();
+            bool clanRouting = Settings.McmBridge.TryGetClanTroopRouting();
+            bool garrisonRouting = Settings.McmBridge.TryGetGarrisonTroopRouting();
             if (!leftAlt && !rightAlt)
             {
-                if (routingEnabled)
+                if (clanRouting || garrisonRouting)
                 {
-                    Debug.Print("[Bangerlord] Take All Troops pressed without Alt (leftAlt=" + leftAlt + ", rightAlt=" + rightAlt + "); hold Alt to route taken troops to clan parties");
+                    Debug.Print("[Bangerlord] Take All Troops pressed without Alt (leftAlt=" + leftAlt + ", rightAlt=" + rightAlt + "); hold Alt to route troops to clan parties");
                 }
                 return;
             }
-            if (!routingEnabled)
+            if (!clanRouting && !garrisonRouting)
             {
-                Debug.Print("[Bangerlord] Alt + Take All Troops pressed but the clan troop routing option is off");
+                Debug.Print("[Bangerlord] Alt + Take All Troops pressed but all troop routing options are off");
                 return;
             }
             PartyScreenLogic logic = __instance?.PartyScreenLogic;
@@ -74,7 +76,7 @@ internal static class PartyScreenTroopRoutingPatch
             {
                 return;
             }
-            if (!IsAftermathContext(logic, out string context))
+            if (!TryArm(logic, clanRouting, garrisonRouting, out string context))
             {
                 Debug.Print("[Bangerlord] Troop routing not armed: " + context);
                 return;
@@ -273,6 +275,44 @@ internal static class PartyScreenTroopRoutingPatch
         {
             return null;
         }
+    }
+
+    private static bool TryArm(PartyScreenLogic logic, bool clanRouting, bool garrisonRouting, out string context)
+    {
+        if (IsPlayerGarrisonScreen(logic, out string garrisonName))
+        {
+            if (garrisonRouting)
+            {
+                context = "the garrison screen of " + garrisonName;
+                return true;
+            }
+            context = "the garrison screen of " + garrisonName + " but the garrison routing option is off";
+            return false;
+        }
+        if (clanRouting)
+        {
+            return IsAftermathContext(logic, out context);
+        }
+        context = "mode " + GetScreenMode(logic) + ", left owner is not one of your garrisons and the aftermath routing option is off";
+        return false;
+    }
+
+    private static bool IsPlayerGarrisonScreen(PartyScreenLogic logic, out string garrisonName)
+    {
+        garrisonName = null;
+        if (GetScreenMode(logic) != PartyScreenHelper.PartyScreenMode.TroopsManage)
+        {
+            return false;
+        }
+        PartyBase garrison = logic.LeftOwnerParty;
+        Settlement settlement = garrison?.Settlement;
+        MobileParty garrisonParty = garrison?.MobileParty;
+        if (settlement == null || garrisonParty == null || !garrisonParty.IsGarrison || settlement.OwnerClan != Clan.PlayerClan)
+        {
+            return false;
+        }
+        garrisonName = settlement.Name?.ToString() ?? "unknown";
+        return true;
     }
 
     private static bool IsAftermathContext(PartyScreenLogic logic, out string context)

@@ -63,6 +63,18 @@ internal static class McmBridge
             return false;
         }
     }
+
+    public static bool TryGetGarrisonTroopRouting()
+    {
+        try
+        {
+            return McmSettingReader.GarrisonTroopRouting;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
 }
 
 internal static class McmSettingReader
@@ -76,4 +88,6 @@ internal static class McmSettingReader
     public static bool PerksWorkAtSea => BangerlordSettings.Instance?.PerksWorkAtSea ?? true;
 
     public static bool ClanTroopRouting => BangerlordSettings.Instance?.ClanTroopRouting ?? false;
+
+    public static bool GarrisonTroopRouting => BangerlordSettings.Instance?.GarrisonTroopRouting ?? false;
 }

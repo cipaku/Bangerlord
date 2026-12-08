@@ -19,6 +19,9 @@ Vanilla never lets the AI-led parties of your clan (relatives, companions) form 
 ### Alt + Take All Troops routes battle spoils to clan parties (off by default)
 In the post-battle **Aftermath** screen (the screen where you take the troops and prisoners from the army you just defeated), hold **Alt** and press the vanilla **Transfer All Troops** button (or the **Take All Troops** hotkey, whatever key it is bound to): the taken troops — including enemy-held prisoners you take as troops — are sent to your clan's NPC parties instead of to you. Parties that are in a fight, in a siege or plundering a village are skipped; the nearest eligible party is filled up to its size limit first, then the next one; whatever does not fit stays in your party. Pressing the button **without** Alt keeps the vanilla behavior (troops come to you).
 
+### Alt + Take All Troops evacuates garrisons to clan parties (off by default)
+The same **Alt + Transfer All Troops** combo also works on the **Manage Troops** screen of a garrison you own: every garrison troop is sent to your clan's NPC parties instead of to you — an instant evacuation when a doomstack is bearing down on a fief you cannot hold. Militia are not part of the garrison roster and always stay behind; garrison prisoners are not moved; the same eligible-party rules apply (fights, sieges and village raids are skipped, nearest party is filled first, leftovers stay with you).
+
 ## Requirements
 
 - Mount & Blade II: Bannerlord **v1.5.x** with the **War Sails** DLC (NavalDLC is required)
@@ -33,6 +36,7 @@ In the post-battle **Aftermath** screen (the screen where you take the troops an
 | Prisoner-escape perks work at sea | ON | Vanilla: perks disabled/halved at sea |
 | Player clan parties can form armies | OFF | Vanilla: only clan leaders (for your clan, that is you) can form armies — enable this to let your relatives and companions raise armies too |
 | Alt + Take All Troops routes battle spoils to clan parties | OFF | Vanilla: Transfer All Troops in the post-battle Aftermath screen always brings the troops to your own party |
+| Alt + Take All Troops routes garrison troops to clan parties | OFF | Vanilla: Transfer All Troops on your garrison's Manage Troops screen always brings the troops to your own party |
 
 All options apply live — no campaign restart needed.
 
