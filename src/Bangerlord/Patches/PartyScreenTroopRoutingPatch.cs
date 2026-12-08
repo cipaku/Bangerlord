@@ -449,14 +449,14 @@ internal static class PartyScreenTroopRoutingPatch
     private static bool IsPlayerGarrisonScreen(PartyScreenLogic logic, out string garrisonName)
     {
         garrisonName = null;
-        if (GetScreenMode(logic) != PartyScreenHelper.PartyScreenMode.TroopsManage)
-        {
-            return false;
-        }
         PartyBase garrison = logic.LeftOwnerParty;
         Settlement settlement = garrison?.Settlement;
         MobileParty garrisonParty = garrison?.MobileParty;
-        if (settlement == null || garrisonParty == null || !garrisonParty.IsGarrison || settlement.OwnerClan != Clan.PlayerClan)
+        if (settlement == null || garrisonParty == null || settlement.OwnerClan != Clan.PlayerClan)
+        {
+            return false;
+        }
+        if (garrisonParty.GarrisonPartyComponent == null && !garrisonParty.IsGarrison)
         {
             return false;
         }
