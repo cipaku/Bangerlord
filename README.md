@@ -1,0 +1,47 @@
+# Bangerlord
+
+Quality-of-life tweaks for **Mount & Blade II: Bannerlord** (War Sails, game v1.5.x). Every feature has an MCM toggle and is **enabled by default**, so installing the mod alone gives you the full experience — no setup needed.
+
+## Features
+
+### Coastal embark (player fleet)
+Embark your fleet exactly like NPC parties do: own at least one ship, ride to any coast and click on the water. Sell your last ship and the vanilla cannot-travel cursor returns. The AI behaves exactly as before.
+
+### Prisoner-escape perks work at sea
+Vanilla disables or halves three prisoner-escape perks while the party is at sea. With Bangerlord they work at full strength on your fleet:
+- **Mounted Patrols** (Riding) — "land only" in vanilla
+- **Keen Sight** (Scouting) — "land only" in vanilla
+- **Ransom Broker** (Roguery) — "reduced effect at sea" in vanilla
+
+## Requirements
+
+- Mount & Blade II: Bannerlord **v1.5.x** with the **War Sails** DLC (NavalDLC is required)
+- Optional: [MCM v5](https://www.nexusmods.com/mountandblade2bannerlord/mods/106) (with ButterLib + UIExtenderEx) for the options menu. Without MCM the mod simply runs with everything enabled.
+
+## Options (Mod Options → Bangerlord)
+
+| Option | Default | Effect when off |
+|---|---|---|
+| Coastal embark (player fleet) | ON | Vanilla rules: only NPC parties sail from coasts |
+| Prisoner-escape perks work at sea | ON | Vanilla: perks disabled/halved at sea |
+
+Both toggles apply live — no campaign restart needed.
+
+## Install
+
+1. Download the latest zip from [Releases](../../releases).
+2. Extract so that `Modules/Bangerlord` sits next to the game's other modules.
+3. Enable **Bangerlord** in the launcher.
+
+## Compatibility
+
+- Patches are surgical: only the player-fleet navigation check, the player embark transition guard, and the three perks above are touched. Battle environments, naval battles, food, wages, morale and every other perk/system are untouched.
+- Load Bangerlord after Native, SandBoxCore, Sandbox and NavalDLC.
+
+## Building
+
+The project builds game-free on CI via BUTR reference assemblies. To build against your local install:
+
+```
+dotnet build src/Bangerlord/Bangerlord.csproj -c Release -p:GameFolder="D:\Steam\steamapps\common\Mount & Blade II Bannerlord"
+```

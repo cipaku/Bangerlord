@@ -1,0 +1,37 @@
+using System;
+
+namespace Bangerlord.Settings;
+
+internal static class McmBridge
+{
+    public static bool TryGetCoastalEmbark()
+    {
+        try
+        {
+            return McmSettingReader.CoastalEmbark;
+        }
+        catch (Exception)
+        {
+            return true;
+        }
+    }
+
+    public static bool TryGetPerksWorkAtSea()
+    {
+        try
+        {
+            return McmSettingReader.PerksWorkAtSea;
+        }
+        catch (Exception)
+        {
+            return true;
+        }
+    }
+}
+
+internal static class McmSettingReader
+{
+    public static bool CoastalEmbark => BangerlordSettings.Instance?.CoastalEmbark ?? true;
+
+    public static bool PerksWorkAtSea => BangerlordSettings.Instance?.PerksWorkAtSea ?? true;
+}
