@@ -55,7 +55,6 @@ internal static class ArmyCreationPatch
         {
             return false;
         }
-        model.GetInfluenceBudgetWhileCreatingArmy(mobileParty);
         List<(MobileParty party, float score, int influenceCost)> candidates = new List<(MobileParty, float, int)>();
         foreach (WarPartyComponent warPartyComponent in mobileParty.MapFaction.WarPartyComponents)
         {
