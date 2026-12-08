@@ -22,6 +22,9 @@ In the post-battle **Aftermath** screen (the screen where you take the troops an
 ### Alt + Take All Troops evacuates garrisons to clan parties (off by default)
 The same **Alt + Transfer All Troops** combo also works on the **Manage Troops** screen of a garrison you own: every garrison troop is sent to your clan's NPC parties instead of to you — an instant evacuation when a doomstack is bearing down on a fief you cannot hold. Militia are not part of the garrison roster and always stay behind; garrison prisoners are not moved; the same eligible-party rules apply (fights, sieges and village raids are skipped, nearest party is filled first, leftovers stay with you).
 
+### Alt + Dismiss All Troops sends troops to clan parties (off by default)
+On your own party screen, the **Dismiss All Troops** button (whatever key it is bound to) normally throws every unlocked troop out of your party and out of the game. With this option, hold **Alt** while pressing it and those troops are sent to your clan's NPC parties instead — useful for handing off surplus stacks without talking to each leader. Locked troops and heroes are never touched; pressing the button without Alt keeps the vanilla dismissal.
+
 ## Requirements
 
 - Mount & Blade II: Bannerlord **v1.5.x** with the **War Sails** DLC (NavalDLC is required)
@@ -37,6 +40,7 @@ The same **Alt + Transfer All Troops** combo also works on the **Manage Troops**
 | Player clan parties can form armies | OFF | Vanilla: only clan leaders (for your clan, that is you) can form armies — enable this to let your relatives and companions raise armies too |
 | Alt + Take All Troops routes battle spoils to clan parties | OFF | Vanilla: Transfer All Troops in the post-battle Aftermath screen always brings the troops to your own party |
 | Alt + Take All Troops routes garrison troops to clan parties | OFF | Vanilla: Transfer All Troops on your garrison's Manage Troops screen always brings the troops to your own party |
+| Alt + Dismiss All Troops sends troops to clan parties | OFF | Vanilla: Dismiss All Troops on your party screen removes the troops from the game |
 
 All options apply live — no campaign restart needed.
 

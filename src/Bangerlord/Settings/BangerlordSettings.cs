@@ -15,6 +15,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     private bool _clanPartiesFormArmies = false;
     private bool _clanTroopRouting = false;
     private bool _garrisonTroopRouting = false;
+    private bool _dismissTroopRouting = false;
     private bool _coastalEmbark = true;
     private bool _perksWorkAtSea = true;
 
@@ -121,6 +122,24 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
             if (_garrisonTroopRouting != value)
             {
                 _garrisonTroopRouting = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyBool("Alt + Dismiss All Troops sends troops to clan parties",
+        Order = 6,
+        RequireRestart = false,
+        HintText = "When enabled, holding Alt while pressing the Dismiss All Troops button (the button that normally discards your unlocked troops, whatever key it is bound to) on your party screen sends those troops to your clan's NPC parties instead of removing them from the game. Locked troops and heroes are never touched; the nearest eligible party is filled first and troops that do not fit stay with you. Without Alt the button keeps dismissing as in vanilla. Disabled by default.")]
+    [SettingPropertyGroup("General")]
+    public bool DismissTroopRouting
+    {
+        get => _dismissTroopRouting;
+        set
+        {
+            if (_dismissTroopRouting != value)
+            {
+                _dismissTroopRouting = value;
                 OnPropertyChanged();
             }
         }

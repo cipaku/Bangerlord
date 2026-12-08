@@ -30,6 +30,7 @@ internal static class PartyScreenTroopRoutingPatch
     private static readonly Dictionary<CharacterObject, (int Number, int Wounded)> MainRosterBaseline = new Dictionary<CharacterObject, (int, int)>();
     private static readonly List<TakenTroopsRecord> TakenTroops = new List<TakenTroopsRecord>();
     private static bool _routeOnClose;
+    private static bool _dismissRoutingArmed;
 
     public static void Apply(Harmony harmony)
     {
@@ -42,7 +43,16 @@ internal static class PartyScreenTroopRoutingPatch
         MethodInfo closePostfix = AccessTools.Method(typeof(PartyScreenTroopRoutingPatch), nameof(OnPartyScreenClosedPostfix));
         harmony.Patch(closeTarget, postfix: new HarmonyMethod(closePostfix));
 
-        Debug.Print("[Bangerlord] Patched PartyVM.ExecuteTransferAllOtherTroops and PartyScreenLogic.OnPartyScreenClosed");
+        MethodInfo dismissTarget = AccessTools.Method(typeof(PartyVM), "ExecuteTransferAllMainTroops");
+        MethodInfo dismissPrefix = AccessTools.Method(typeof(PartyScreenTroopRoutingPatch), nameof(ExecuteTransferAllMainTroopsPrefix));
+        MethodInfo dismissPostfix = AccessTools.Method(typeof(PartyScreenTroopRoutingPatch), nameof(ExecuteTransferAllMainTroopsPostfix));
+        harmony.Patch(dismissTarget, new HarmonyMethod(dismissPrefix), new HarmonyMethod(dismissPostfix));
+
+        MethodInfo dismissDoneTarget = AccessTools.Method(typeof(PartyScreenHelper), "DismissDoneHandler");
+        MethodInfo dismissDonePrefix = AccessTools.Method(typeof(PartyScreenTroopRoutingPatch), nameof(DismissDoneHandlerPrefix));
+        harmony.Patch(dismissDoneTarget, new HarmonyMethod(dismissDonePrefix));
+
+        Debug.Print("[Bangerlord] Patched PartyVM.ExecuteTransferAllOtherTroops, PartyVM.ExecuteTransferAllMainTroops, PartyScreenHelper.DismissDoneHandler and PartyScreenLogic.OnPartyScreenClosed");
     }
 
     private static void ExecuteTransferAllOtherTroopsPrefix(PartyVM __instance)
@@ -161,6 +171,128 @@ internal static class PartyScreenTroopRoutingPatch
         }
     }
 
+    private static void ExecuteTransferAllMainTroopsPrefix(PartyVM __instance)
+    {
+        try
+        {
+            if (_routeOnClose || !Settings.McmBridge.TryGetDismissTroopRouting())
+            {
+                return;
+            }
+            PartyScreenLogic logic = __instance?.PartyScreenLogic;
+            TroopRoster mainRoster = MobileParty.MainParty?.MemberRoster;
+            if (logic == null || mainRoster == null || logic.LeftOwnerParty != null || GetScreenMode(logic) != PartyScreenHelper.PartyScreenMode.Normal)
+            {
+                return;
+            }
+            if (!Input.IsKeyDown(InputKey.LeftAlt) && !Input.IsKeyDown(InputKey.RightAlt))
+            {
+                Debug.Print("[Bangerlord] Dismiss All Troops pressed on your party screen without Alt (leftAlt=" + Input.IsKeyDown(InputKey.LeftAlt) + ", rightAlt=" + Input.IsKeyDown(InputKey.RightAlt) + "); hold Alt to send the troops to clan parties instead of dismissing them");
+                return;
+            }
+            MainRosterBaseline.Clear();
+            for (int i = 0; i < mainRoster.Count; i++)
+            {
+                TroopRosterElement element = mainRoster.GetElementCopyAtIndex(i);
+                if (element.Character != null && !element.Character.IsHero)
+                {
+                    MainRosterBaseline[element.Character] = (element.Number, element.WoundedNumber);
+                }
+            }
+            TakenTroops.Clear();
+            _dismissRoutingArmed = true;
+            _routeOnClose = true;
+            Debug.Print("[Bangerlord] Alt + Dismiss All Troops on your party screen: troops will be sent to clan parties on Done instead of being dismissed");
+            MBInformationManager.AddQuickInformation(new TextObject("Clan troop routing armed: dismissed troops go to your clan parties on Done."));
+        }
+        catch (Exception e)
+        {
+            Debug.Print("[Bangerlord] Troop routing dismiss prefix failed: " + e);
+        }
+    }
+
+    private static void ExecuteTransferAllMainTroopsPostfix(PartyVM __instance)
+    {
+        try
+        {
+            if (!_dismissRoutingArmed)
+            {
+                return;
+            }
+            TroopRoster leftRoster = __instance?.PartyScreenLogic?.MemberRosters != null && __instance.PartyScreenLogic.MemberRosters.Length > 0
+                ? __instance.PartyScreenLogic.MemberRosters[0]
+                : null;
+            TakenTroops.Clear();
+            if (leftRoster != null)
+            {
+                for (int i = 0; i < leftRoster.Count; i++)
+                {
+                    TroopRosterElement element = leftRoster.GetElementCopyAtIndex(i);
+                    CharacterObject character = element.Character;
+                    if (character == null || character.IsHero || element.Number <= 0)
+                    {
+                        continue;
+                    }
+                    TakenTroops.Add(new TakenTroopsRecord
+                    {
+                        Character = character,
+                        Number = element.Number,
+                        Wounded = Math.Max(0, element.WoundedNumber),
+                    });
+                }
+            }
+            if (TakenTroops.Count == 0)
+            {
+                Debug.Print("[Bangerlord] Dismiss routing: no transferable troops were moved, staying vanilla");
+                ResetState();
+                return;
+            }
+            int total = 0;
+            foreach (TakenTroopsRecord record in TakenTroops)
+            {
+                total += record.Number;
+            }
+            Debug.Print("[Bangerlord] Recorded " + total + " dismissed troops for clan-party routing on Done");
+        }
+        catch (Exception e)
+        {
+            Debug.Print("[Bangerlord] Troop routing dismiss postfix failed: " + e);
+            ResetState();
+        }
+    }
+
+    private static void DismissDoneHandlerPrefix(TroopRoster leftMemberRoster)
+    {
+        if (!_dismissRoutingArmed)
+        {
+            return;
+        }
+        try
+        {
+            TroopRoster mainRoster = MobileParty.MainParty?.MemberRoster;
+            if (mainRoster == null)
+            {
+                return;
+            }
+            int restored = 0;
+            for (int i = 0; i < leftMemberRoster.Count; i++)
+            {
+                TroopRosterElement element = leftMemberRoster.GetElementCopyAtIndex(i);
+                if (element.Character == null || element.Character.IsHero || element.Number <= 0)
+                {
+                    continue;
+                }
+                mainRoster.AddToCounts(element.Character, element.Number, false, element.WoundedNumber, 0, true, -1);
+                restored += element.Number;
+            }
+            Debug.Print("[Bangerlord] Dismiss routing: restored " + restored + " troops to your party for distribution");
+        }
+        catch (Exception e)
+        {
+            Debug.Print("[Bangerlord] Dismiss routing restore failed: " + e);
+        }
+    }
+
     private static void OnPartyScreenClosedPostfix(PartyScreenLogic __instance, bool fromCancel)
     {
         if (!_routeOnClose)
@@ -207,13 +339,27 @@ internal static class PartyScreenTroopRoutingPatch
             int troopIndex = mainRoster.FindIndexOfTroop(record.Character);
             int available = troopIndex >= 0 ? mainRoster.GetElementNumber(troopIndex) : 0;
             int availableWounded = troopIndex >= 0 ? mainRoster.GetElementWoundedNumber(troopIndex) : 0;
-            MainRosterBaseline.TryGetValue(record.Character, out (int Number, int Wounded) baseline);
-            int toMove = Math.Min(record.Number, Math.Max(0, available - baseline.Number));
-            if (toMove <= 0)
+            int toMove;
+            int toMoveWounded;
+            if (_dismissRoutingArmed)
             {
-                continue;
+                toMove = Math.Min(record.Number, Math.Max(0, available));
+                if (toMove <= 0)
+                {
+                    continue;
+                }
+                toMoveWounded = Math.Min(record.Wounded, Math.Min(Math.Max(0, availableWounded), toMove));
             }
-            int toMoveWounded = Math.Min(record.Wounded, Math.Min(Math.Max(0, availableWounded - baseline.Wounded), toMove));
+            else
+            {
+                MainRosterBaseline.TryGetValue(record.Character, out (int Number, int Wounded) baseline);
+                toMove = Math.Min(record.Number, Math.Max(0, available - baseline.Number));
+                if (toMove <= 0)
+                {
+                    continue;
+                }
+                toMoveWounded = Math.Min(record.Wounded, Math.Min(Math.Max(0, availableWounded - baseline.Wounded), toMove));
+            }
             int remaining = toMove;
             int remainingWounded = toMoveWounded;
             foreach (MobileParty recipient in recipients)
@@ -377,5 +523,6 @@ internal static class PartyScreenTroopRoutingPatch
         MainRosterBaseline.Clear();
         TakenTroops.Clear();
         _routeOnClose = false;
+        _dismissRoutingArmed = false;
     }
 }
