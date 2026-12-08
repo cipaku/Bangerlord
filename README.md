@@ -8,7 +8,7 @@ Quality-of-life tweaks for **Mount & Blade II: Bannerlord** (War Sails, game v1.
 Embark your fleet exactly like NPC parties do: own at least one ship, ride to any coast and click on the water. Sell your last ship and the vanilla cannot-travel cursor returns. The AI behaves exactly as before.
 
 ### Prisoner-escape perks work at sea
-Vanilla disables or halves three prisoner-escape perks while the party is at sea. With Bangerlord they work at full strength on your fleet:
+Vanilla disables or halves three prisoner-escape perks while the party is at sea. With Bangerlord they work at full strength at sea — by default for every party, so AI fleets benefit equally; enable *Apply prisoner perks to the player party only* in the options to restrict the effect to your fleet:
 - **Mounted Patrols** (Riding) — "land only" in vanilla
 - **Keen Sight** (Scouting) — "land only" in vanilla
 - **Ransom Broker** (Roguery) — "reduced effect at sea" in vanilla
