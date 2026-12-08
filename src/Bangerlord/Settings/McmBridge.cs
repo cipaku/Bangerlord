@@ -87,6 +87,18 @@ internal static class McmBridge
             return false;
         }
     }
+
+    public static bool TryGetVerboseDiagnostics()
+    {
+        try
+        {
+            return McmSettingReader.VerboseDiagnostics;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
 }
 
 internal static class McmSettingReader
@@ -104,4 +116,6 @@ internal static class McmSettingReader
     public static bool GarrisonTroopRouting => BangerlordSettings.Instance?.GarrisonTroopRouting ?? false;
 
     public static bool DismissTroopRouting => BangerlordSettings.Instance?.DismissTroopRouting ?? false;
+
+    public static bool VerboseDiagnostics => BangerlordSettings.Instance?.VerboseDiagnostics ?? false;
 }

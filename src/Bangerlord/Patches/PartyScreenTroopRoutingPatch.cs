@@ -64,6 +64,10 @@ internal static class PartyScreenTroopRoutingPatch
     {
         try
         {
+            if (!Settings.McmBridge.TryGetVerboseDiagnostics())
+            {
+                return;
+            }
             PartyBase leftParty = __instance.LeftOwnerParty;
             Settlement leftSettlement = leftParty?.Settlement;
             MobileParty leftMobileParty = leftParty?.MobileParty;
@@ -359,7 +363,18 @@ internal static class PartyScreenTroopRoutingPatch
             MBInformationManager.AddQuickInformation(new TextObject("No eligible clan party could receive the troops; they stayed in your party."));
             return;
         }
-        recipients.Sort((a, b) => DistanceTo(a, mainParty).CompareTo(DistanceTo(b, mainParty)));
+        List<(MobileParty Party, float Distance)> byDistance = new List<(MobileParty, float)>(recipients.Count);
+        foreach (MobileParty candidate in recipients)
+        {
+            byDistance.Add((candidate, DistanceTo(candidate, mainParty)));
+        }
+        byDistance.Sort((a, b) => a.Distance.CompareTo(b.Distance));
+        List<MobileParty> sortedRecipients = new List<MobileParty>(byDistance.Count);
+        foreach ((MobileParty party, _) in byDistance)
+        {
+            sortedRecipients.Add(party);
+        }
+        recipients = sortedRecipients;
         int movedTotal = 0;
         int leftoverTotal = 0;
         foreach (TakenTroopsRecord record in TakenTroops)
@@ -473,10 +488,15 @@ internal static class PartyScreenTroopRoutingPatch
             {
                 return true;
             }
-            context += "; garrison check: " + garrisonDebug;
+            if (Settings.McmBridge.TryGetVerboseDiagnostics())
+            {
+                context += "; garrison check: " + garrisonDebug;
+            }
             return false;
         }
-        context = "mode " + GetScreenMode(logic) + ", garrison check: " + garrisonDebug + "; the aftermath routing option is off";
+        context = "mode " + GetScreenMode(logic)
+            + (Settings.McmBridge.TryGetVerboseDiagnostics() ? ", garrison check: " + garrisonDebug : "")
+            + "; the aftermath routing option is off";
         return false;
     }
 
@@ -512,7 +532,8 @@ internal static class PartyScreenTroopRoutingPatch
                 + ", garrisonComponent=" + (garrisonParty != null && garrisonParty.GarrisonPartyComponent != null)
                 + ", isGarrison=" + (garrisonParty != null && garrisonParty.IsGarrison)
                 + ", mode=" + mode;
-            if (garrisonParty != null && settlement != null && ownerIsPlayer)
+            if (garrisonParty != null && settlement != null && ownerIsPlayer
+                && (garrisonParty.GarrisonPartyComponent != null || garrisonParty.IsGarrison))
             {
                 garrisonName = settlement.Name?.ToString() ?? "unknown";
                 return true;

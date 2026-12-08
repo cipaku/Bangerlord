@@ -16,6 +16,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     private bool _clanTroopRouting = false;
     private bool _garrisonTroopRouting = false;
     private bool _dismissTroopRouting = false;
+    private bool _verboseDiagnostics = false;
     private bool _coastalEmbark = true;
     private bool _perksWorkAtSea = true;
 
@@ -140,6 +141,24 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
             if (_dismissTroopRouting != value)
             {
                 _dismissTroopRouting = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyBool("Verbose diagnostics",
+        Order = 7,
+        RequireRestart = false,
+        HintText = "When enabled, writes detailed party-screen diagnostics to Documents\\Mount and Blade II Bannerlord\\Bangerlord.log. Leave off unless troubleshooting a routing issue.")]
+    [SettingPropertyGroup("General")]
+    public bool VerboseDiagnostics
+    {
+        get => _verboseDiagnostics;
+        set
+        {
+            if (_verboseDiagnostics != value)
+            {
+                _verboseDiagnostics = value;
                 OnPropertyChanged();
             }
         }

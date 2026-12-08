@@ -8,14 +8,18 @@ internal static class ModLog
 {
     private static readonly object FileLock = new object();
 
-    private static string GetLogPath()
+    private static readonly string LogPath = InitLogPath();
+
+    private static string InitLogPath()
     {
         try
         {
-            return Path.Combine(
+            string path = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
                 "Mount and Blade II Bannerlord",
                 "Bangerlord.log");
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            return path;
         }
         catch (Exception)
         {
@@ -26,8 +30,7 @@ internal static class ModLog
     public static void Info(string message)
     {
         Debug.Print(message);
-        string path = GetLogPath();
-        if (path == null)
+        if (LogPath == null)
         {
             return;
         }
@@ -35,8 +38,7 @@ internal static class ModLog
         {
             lock (FileLock)
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(path));
-                File.AppendAllText(path, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + message + Environment.NewLine);
+                File.AppendAllText(LogPath, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + message + Environment.NewLine);
             }
         }
         catch (Exception)
