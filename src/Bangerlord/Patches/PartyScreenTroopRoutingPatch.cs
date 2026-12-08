@@ -57,17 +57,12 @@ internal static class PartyScreenTroopRoutingPatch
             bool rightAlt = Input.IsKeyDown(InputKey.RightAlt);
             bool clanRouting = Settings.McmBridge.TryGetClanTroopRouting();
             bool garrisonRouting = Settings.McmBridge.TryGetGarrisonTroopRouting();
-            if (!leftAlt && !rightAlt)
-            {
-                if (clanRouting || garrisonRouting)
-                {
-                    Debug.Print("[Bangerlord] Take All Troops pressed without Alt (leftAlt=" + leftAlt + ", rightAlt=" + rightAlt + "); hold Alt to route troops to clan parties");
-                }
-                return;
-            }
             if (!clanRouting && !garrisonRouting)
             {
-                Debug.Print("[Bangerlord] Alt + Take All Troops pressed but all troop routing options are off");
+                if (leftAlt || rightAlt)
+                {
+                    Debug.Print("[Bangerlord] Alt + Take All Troops pressed but all troop routing options are off");
+                }
                 return;
             }
             PartyScreenLogic logic = __instance?.PartyScreenLogic;
@@ -78,7 +73,15 @@ internal static class PartyScreenTroopRoutingPatch
             }
             if (!TryArm(logic, clanRouting, garrisonRouting, out string context))
             {
-                Debug.Print("[Bangerlord] Troop routing not armed: " + context);
+                if (leftAlt || rightAlt)
+                {
+                    Debug.Print("[Bangerlord] Troop routing not armed: " + context);
+                }
+                return;
+            }
+            if (!leftAlt && !rightAlt)
+            {
+                Debug.Print("[Bangerlord] Take All Troops pressed on " + context + " without Alt (leftAlt=" + leftAlt + ", rightAlt=" + rightAlt + "); hold Alt to route troops to clan parties");
                 return;
             }
             MainRosterBaseline.Clear();
