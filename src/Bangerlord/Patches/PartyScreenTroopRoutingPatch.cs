@@ -4,6 +4,7 @@ using System.Reflection;
 using HarmonyLib;
 using Helpers;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.CampaignBehaviors;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Party.PartyComponents;
 using TaleWorlds.CampaignSystem.Roster;
@@ -215,12 +216,10 @@ internal static class PartyScreenTroopRoutingPatch
                 leftoverTotal += remaining;
                 continue;
             }
-            mainRoster.SetElementNumber(troopIndex, mainRoster.GetElementNumber(troopIndex) - (toMove - remaining));
-            mainRoster.SetElementWoundedNumber(troopIndex, mainRoster.GetElementWoundedNumber(troopIndex) - (toMoveWounded - remainingWounded));
+            mainRoster.AddToCounts(record.Character, -(toMove - remaining), false, -(toMoveWounded - remainingWounded), 0, true, -1);
             movedTotal += toMove - remaining;
             leftoverTotal += remaining;
         }
-        mainRoster.RemoveZeroCounts();
         if (movedTotal > 0)
         {
             TextObject message;
@@ -265,6 +264,7 @@ internal static class PartyScreenTroopRoutingPatch
     private static List<MobileParty> CollectEligibleRecipients(MobileParty mainParty)
     {
         List<MobileParty> recipients = new List<MobileParty>();
+        IDisbandPartyCampaignBehavior disbandBehavior = Campaign.Current?.GetCampaignBehavior<IDisbandPartyCampaignBehavior>();
         foreach (WarPartyComponent component in Clan.PlayerClan.WarPartyComponents)
         {
             MobileParty candidate = component?.MobileParty;
@@ -275,7 +275,8 @@ internal static class PartyScreenTroopRoutingPatch
                 || candidate.BesiegedSettlement != null
                 || candidate.CurrentSettlement?.SiegeEvent != null
                 || candidate.DefaultBehavior == AiBehavior.RaidSettlement
-                || candidate.IsDisbanding)
+                || candidate.IsDisbanding
+                || (disbandBehavior != null && disbandBehavior.IsPartyWaitingForDisband(candidate)))
             {
                 continue;
             }
