@@ -16,6 +16,18 @@ internal static class McmBridge
         }
     }
 
+    public static bool TryGetPerksPlayerOnly()
+    {
+        try
+        {
+            return McmSettingReader.PerksPlayerOnly;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
     public static bool TryGetPerksWorkAtSea()
     {
         try
@@ -32,6 +44,8 @@ internal static class McmBridge
 internal static class McmSettingReader
 {
     public static bool CoastalEmbark => BangerlordSettings.Instance?.CoastalEmbark ?? true;
+
+    public static bool PerksPlayerOnly => BangerlordSettings.Instance?.PerksPlayerOnly ?? false;
 
     public static bool PerksWorkAtSea => BangerlordSettings.Instance?.PerksWorkAtSea ?? true;
 }

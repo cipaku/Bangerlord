@@ -22,6 +22,7 @@ Vanilla disables or halves three prisoner-escape perks while the party is at sea
 
 | Option | Default | Effect when off |
 |---|---|---|
+| Apply prisoner perks to the player party only | OFF | Every party benefits equally (vanilla-fair) |
 | Coastal embark (player fleet) | ON | Vanilla rules: only NPC parties sail from coasts |
 | Prisoner-escape perks work at sea | ON | Vanilla: perks disabled/halved at sea |
 
