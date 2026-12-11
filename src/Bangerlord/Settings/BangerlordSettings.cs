@@ -22,7 +22,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     private bool _coastalEmbark = true;
     private bool _perksWorkAtSea = true;
 
-    [SettingPropertyBool("Apply prisoner perks to the player party only",
+    [SettingPropertyBool("Apply prisoner perks at sea to the player party only",
         Order = 0,
         RequireRestart = false,
         HintText = "At sea, the prisoner perks (Mounted Patrols, Keen Sight, Ransom Broker) work only for your party; other parties keep vanilla sea behavior. On land vanilla applies them to everyone anyway. Disabled by default.")]
