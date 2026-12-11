@@ -358,7 +358,7 @@ internal static class IncidentAutoAnswerPatch
         }
         else if (GoldHintIds.Contains(id))
         {
-            if (Contains(rendered, "earn"))
+            if (IsPositiveAmount(text) == true)
             {
                 info.GoldEarn = true;
             }
@@ -369,14 +369,14 @@ internal static class IncidentAutoAnswerPatch
         }
         else if (InfluenceHintIds.Contains(id))
         {
-            if (Contains(rendered, "gain"))
+            if (IsPositiveAmount(text) == true)
             {
                 info.InfluenceGain = true;
             }
         }
         else if (RelationHintIds.Contains(id))
         {
-            if (Contains(rendered, "increas"))
+            if (IsPositiveAmount(text) == true)
             {
                 info.RelationGain = true;
             }
@@ -387,14 +387,14 @@ internal static class IncidentAutoAnswerPatch
         }
         else if (TroopsHintIds.Contains(id))
         {
-            if (Contains(rendered, "join"))
+            if (IsPositiveAmount(text) == true)
             {
                 info.TroopsJoin = true;
             }
         }
         else if (PrisonersHintIds.Contains(id))
         {
-            if (Contains(rendered, "take"))
+            if (IsPositiveAmount(text) == true)
             {
                 info.PrisonersTake = true;
             }
@@ -405,6 +405,29 @@ internal static class IncidentAutoAnswerPatch
         }
         // Everything else (heal, XP, upgrades, figureheads, ship repair, settlement
         // stats, ...) stays unclassified and is only reachable via the fallback.
+    }
+
+    /// <summary>
+    /// Every conditional effect hint ({?AMOUNT > 0}Earn{?}Lose{\?}, ...Gain/Lose,
+    /// ...Increase/Decrease, ...join/leave, ...Take/Release) carries its sign in the
+    /// integer AMOUNT variable stored on the text — fully language independent.
+    /// Returns null when the sign cannot be determined.
+    /// </summary>
+    private static bool? IsPositiveAmount(TextObject text)
+    {
+        try
+        {
+            if (text.Attributes != null
+                && text.Attributes.TryGetValue("AMOUNT", out object value)
+                && value is int amount)
+            {
+                return amount > 0;
+            }
+        }
+        catch (Exception)
+        {
+        }
+        return null;
     }
 
     private static void ClassifyTrait(string rendered, OptionInfo info)
@@ -453,8 +476,4 @@ internal static class IncidentAutoAnswerPatch
         }
     }
 
-    private static bool Contains(string rendered, string stem)
-    {
-        return rendered.IndexOf(stem, StringComparison.OrdinalIgnoreCase) >= 0;
-    }
 }
