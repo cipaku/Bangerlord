@@ -8,7 +8,7 @@ Quality-of-life tweaks for **Mount & Blade II: Bannerlord** (War Sails, game v1.
 Embark your fleet exactly like NPC parties do: own at least one ship, ride to any coast and click on the water. Sell your last ship and the vanilla cannot-travel cursor returns. The AI behaves exactly as before.
 
 ### Prisoner-escape perks work at sea
-Vanilla disables or halves three prisoner-escape perks while the party is at sea. With Bangerlord they work at full strength at sea — by default for every party, so AI fleets benefit equally; enable *Apply prisoner perks to the player party only* in the options to restrict the effect to your fleet:
+Vanilla disables or halves three prisoner-escape perks while the party is at sea. With Bangerlord they work at full strength at sea — by default for every party, so AI fleets benefit equally; enable *Prisoner-escape perks work at sea in full for player only* in the options to restrict the effect to your fleet:
 - **Mounted Patrols** (Riding) — "land only" in vanilla
 - **Keen Sight** (Scouting) — "land only" in vanilla
 - **Ransom Broker** (Roguery) — "reduced effect at sea" in vanilla
@@ -40,7 +40,7 @@ Extends the same 20% daily away-chance to the player's own marriage. Only matter
 
 | Option | Default | Effect when off |
 |---|---|---|
-| Apply prisoner perks to the player party only | OFF | Every party benefits equally (vanilla-fair) |
+| Prisoner-escape perks work at sea in full for player only | OFF | Every party benefits equally (vanilla-fair) |
 | Coastal embark (player fleet) | ON | Vanilla rules: only NPC parties sail from coasts |
 | Prisoner-escape perks work at sea | ON | Vanilla: perks disabled/halved at sea |
 | Player clan parties can form armies | OFF | Vanilla: only clan leaders (for your clan, that is you) can form armies — enable this to let your relatives and companions raise armies too |

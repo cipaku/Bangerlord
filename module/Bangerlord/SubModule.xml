@@ -1,7 +1,7 @@
 <Module>
 	<Name value="Bangerlord"/>
 	<Id value="Bangerlord"/>
-	<Version value="v1.0.28"/>
+	<Version value="v1.0.29"/>
 	<DefaultModule value="false"/>
 	<ModuleCategory value="Singleplayer"/>
 	<ModuleType value="Community"/>
