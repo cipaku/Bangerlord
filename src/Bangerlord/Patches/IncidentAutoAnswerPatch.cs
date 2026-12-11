@@ -49,7 +49,7 @@ internal static class IncidentAutoAnswerPatch
     };
 
     // Distinct light-orchid shade so auto-answered events stand out in the log.
-    private const string MessageColor = "#C77DFF";
+    private static readonly Color MessageColor = Color.ConvertStringToColor("#C77DFFFF");
 
     private sealed class OptionInfo
     {
