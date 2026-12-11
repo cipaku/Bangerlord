@@ -25,7 +25,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Apply prisoner perks to the player party only",
         Order = 0,
         RequireRestart = false,
-        HintText = "Prisoner perks (Mounted Patrols, Keen Sight, Ransom Broker) benefit only your party; AI parties keep vanilla behavior. Disabled by default.")]
+        HintText = "At sea, the prisoner perks (Mounted Patrols, Keen Sight, Ransom Broker) work only for your party; other parties keep vanilla sea behavior. On land vanilla applies them to everyone anyway. Disabled by default.")]
     [SettingPropertyGroup("Perks", GroupOrder = 1)]
     public bool PerksPlayerOnly
     {
