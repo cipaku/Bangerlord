@@ -26,7 +26,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     private int _goldPriorityThreshold = 50000;
     private Dropdown<string> _autoAnswerPreset = new Dropdown<string>(new[]
     {
-        "Pick nothing when possible",
+        "Neutral (least impact)",
         "Bangerlord (priority list)",
         "Bangertoad (worst outcomes)"
     }, 1);
@@ -160,8 +160,8 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Auto-answer event popups",
         Order = 0,
         RequireRestart = false,
-        HintText = "Answers event popups (the choices that pause the game) without showing them, then writes the event, choice and outcome to the message log. If no option fits the preset, the least impactful option is picked. Disabled by default.")]
-    [SettingPropertyGroup("Events", GroupOrder = 5)]
+        HintText = "Answers event popups (the choices that pause the game) without showing them, then writes the event, choice and outcome to the message log in purple. If no option fits the preset, the least impactful option is picked. Disabled by default.")]
+    [SettingPropertyGroup("Events Smasher and Auto Trait Farmer", GroupOrder = 4)]
     public bool AutoAnswerEvents
     {
         get => _autoAnswerEvents;
@@ -178,8 +178,8 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyDropdown("Auto-answer preset",
         Order = 1,
         RequireRestart = false,
-        HintText = "Pick nothing when possible: always choose a 'Nothing happens' option if the event has one. Bangerlord: prefers gold (while below the gold threshold), then renown, influence, relations, positive traits until maxed, troops joining, prisoners, nothing. Bangertoad: prefers negative trait changes, then nothing.")]
-    [SettingPropertyGroup("Events", GroupOrder = 5)]
+        HintText = "Neutral (least impact): always picks a 'Nothing happens' option if the event has one, otherwise the least impactful option (harmful options avoided). Bangerlord: prefers gold (while below the gold threshold), then renown, influence, relations, positive traits until maxed, troops joining, prisoners, nothing. Bangertoad: prefers negative trait changes, then the most harmful option available, then nothing.")]
+    [SettingPropertyGroup("Events Smasher and Auto Trait Farmer", GroupOrder = 4)]
     public Dropdown<string> AutoAnswerPreset
     {
         get => _autoAnswerPreset;
@@ -200,7 +200,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 2,
         RequireRestart = false,
         HintText = "Bangerlord preset prefers gold-earning options only while your gold is below this amount.")]
-    [SettingPropertyGroup("Events", GroupOrder = 5)]
+    [SettingPropertyGroup("Events Smasher and Auto Trait Farmer", GroupOrder = 4)]
     public int GoldPriorityThreshold
     {
         get => _goldPriorityThreshold;
@@ -218,7 +218,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 0,
         RequireRestart = false,
         HintText = "When enabled, writes detailed party-screen diagnostics to Documents\\Mount and Blade II Bannerlord\\Bangerlord.log. Leave off unless troubleshooting.")]
-    [SettingPropertyGroup("Diagnostics", GroupOrder = 4)]
+    [SettingPropertyGroup("Diagnostics", GroupOrder = 5)]
     public bool VerboseDiagnostics
     {
         get => _verboseDiagnostics;

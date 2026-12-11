@@ -48,6 +48,9 @@ internal static class IncidentAutoAnswerPatch
         "3DbDGh31", "bhJuClWn", "co9YLn5v", "6XW3fKhU", "F3AEpszA"
     };
 
+    // Distinct light-orchid shade so auto-answered events stand out in the log.
+    private const string MessageColor = "#C77DFF";
+
     private sealed class OptionInfo
     {
         public int Index;
@@ -182,7 +185,7 @@ internal static class IncidentAutoAnswerPatch
             }
             foreach (string line in lines)
             {
-                InformationManager.DisplayMessage(new InformationMessage(line));
+                InformationManager.DisplayMessage(new InformationMessage(line, MessageColor));
                 ModLog.Info(line);
             }
         }
@@ -201,6 +204,7 @@ internal static class IncidentAutoAnswerPatch
                 return First(options, o => o.Nothing) ?? Fallback(options);
             case 2:
                 return First(options, HasUnminedNegativeTrait)
+                    ?? WorstOption(options)
                     ?? First(options, o => o.Nothing)
                     ?? Fallback(options);
             default:
@@ -265,6 +269,28 @@ internal static class IncidentAutoAnswerPatch
             }
         }
         return false;
+    }
+
+    /// <summary>
+    /// Bangertoad's "worst outcome" pick: among options with harmful effects, the
+    /// one with the most effects (most harm happening at once), ties broken by
+    /// lowest index.
+    /// </summary>
+    private static int? WorstOption(List<OptionInfo> options)
+    {
+        OptionInfo worst = null;
+        foreach (OptionInfo o in options)
+        {
+            if (!o.Bad)
+            {
+                continue;
+            }
+            if (worst == null || o.LeafCount > worst.LeafCount)
+            {
+                worst = o;
+            }
+        }
+        return worst?.Index;
     }
 
     /// <summary>

@@ -32,11 +32,11 @@ Vanilla lets married women of AI clans conceive without meeting their husband: o
 Extends the same 20% daily away-chance to the player's own marriage. Only matters when you play a female character — if you play a male character, your wife is already covered by the clan option above.
 
 ### Auto-answer event popups (off by default)
-Event popups (the choices that pause the game with 2-4 options) are answered without ever showing the window or pausing the game. Each answered event, the chosen option and its outcome are written to the message log. Three presets:
+Event popups (the choices that pause the game with 2-4 options) are answered without ever showing the window or pausing the game. Each answered event, the chosen option and its outcome are written to the message log in a distinct purple so you can see the smasher at work. Three presets:
 
-- **Pick nothing when possible** — always chooses a "Nothing happens" option if the event has one.
+- **Neutral (least impact)** — always chooses a "Nothing happens" option if the event has one, otherwise the least impactful option (harmful options avoided).
 - **Bangerlord (priority list)** — prefers gold (only while your gold is below the configurable threshold), then renown, influence, relations, positive traits (until maxed), troops joining, prisoners, nothing. Options that also carry a harmful effect (wounds, ship loss, ...) are skipped for these categories.
-- **Bangertoad (worst outcomes)** — prefers negative trait changes, then nothing.
+- **Bangertoad (worst outcomes)** — prefers negative trait changes, then the most harmful option available (most effects happening at once), then nothing.
 
 If no option fits the preset, the least impactful option is chosen: harmful options (wounds, ship loss, ...) are avoided when possible, and among the rest the one with the fewest effects wins. Outcomes with a random chance follow their hint text; a few exotic effects (ship damage/repair, settlement stats) are unclassified and only reachable via the fallback. Effects run at the moment the event fires (unpaused) instead of when clicking the popup.
 
