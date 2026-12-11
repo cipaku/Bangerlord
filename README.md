@@ -35,10 +35,10 @@ Extends the same 20% daily away-chance to the player's own marriage. Only matter
 Event popups (the choices that pause the game with 2-4 options) are answered without ever showing the window or pausing the game. Each answered event, the chosen option and its outcome are written to the message log. Three presets:
 
 - **Pick nothing when possible** — always chooses a "Nothing happens" option if the event has one.
-- **Bangerlord (priority list)** — prefers gold (only while your gold is below the configurable threshold), then renown, influence, relations, positive traits (until maxed), troops joining, prisoners, nothing.
+- **Bangerlord (priority list)** — prefers gold (only while your gold is below the configurable threshold), then renown, influence, relations, positive traits (until maxed), troops joining, prisoners, nothing. Options that also carry a harmful effect (wounds, ship loss, ...) are skipped for these categories.
 - **Bangertoad (worst outcomes)** — prefers negative trait changes, then nothing.
 
-If no option fits the preset, the least impactful option (fewest effects) is chosen. Outcomes with a random chance follow their hint text; a few exotic effects (ship damage/repair, settlement stats) are unclassified and only reachable via the fallback.
+If no option fits the preset, the least impactful option is chosen: harmful options (wounds, ship loss, ...) are avoided when possible, and among the rest the one with the fewest effects wins. Outcomes with a random chance follow their hint text; a few exotic effects (ship damage/repair, settlement stats) are unclassified and only reachable via the fallback. Effects run at the moment the event fires (unpaused) instead of when clicking the popup.
 
 ## Requirements
 

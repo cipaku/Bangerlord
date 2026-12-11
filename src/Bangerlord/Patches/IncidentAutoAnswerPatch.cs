@@ -90,6 +90,8 @@ internal static class IncidentAutoAnswerPatch
 
     private static bool StartIncidentPrefix(Incident incident)
     {
+        string title;
+        int chosen;
         try
         {
             if (incident == null || Hero.MainHero == null)
@@ -113,7 +115,7 @@ internal static class IncidentAutoAnswerPatch
                 options.Add(DescribeOption(incident, i));
             }
 
-            string title = incident.Title?.ToString() ?? incident.StringId ?? "Event";
+            title = incident.Title?.ToString() ?? incident.StringId ?? "Event";
             if (McmBridge.TryGetVerboseDiagnostics())
             {
                 foreach (OptionInfo o in options)
@@ -122,14 +124,36 @@ internal static class IncidentAutoAnswerPatch
                 }
             }
 
-            int chosen = ChooseOption(options);
+            chosen = ChooseOption(options);
             if (chosen < 0)
             {
                 return true; // nothing matched -> vanilla popup
             }
+        }
+        catch (Exception e)
+        {
+            // Nothing has been applied yet -> the vanilla popup is a safe fallback.
+            Debug.Print("[Bangerlord] Incident auto-answer error: " + e);
+            ModLog.Info("[Bangerlord] Incident auto-answer error: " + e);
+            return true;
+        }
 
-            List<TextObject> outcomes = incident.InvokeOption(chosen);
+        List<TextObject> outcomes;
+        try
+        {
+            outcomes = incident.InvokeOption(chosen);
+        }
+        catch (Exception e)
+        {
+            // Effects may already be partially applied -> never re-show the popup
+            // (the player picking again would apply everything twice).
+            Debug.Print("[Bangerlord] Incident effect error: " + e);
+            ModLog.Info("[Bangerlord] Incident effect error: " + e);
+            return false;
+        }
 
+        try
+        {
             string choice = incident.GetOptionText(chosen)?.ToString() ?? ("Option " + (chosen + 1));
             var lines = new List<string>
             {
@@ -152,14 +176,12 @@ internal static class IncidentAutoAnswerPatch
                 InformationManager.DisplayMessage(new InformationMessage(line));
                 ModLog.Info(line);
             }
-            return false; // suppress popup and pause entirely
         }
         catch (Exception e)
         {
-            Debug.Print("[Bangerlord] Incident auto-answer error: " + e);
-            ModLog.Info("[Bangerlord] Incident auto-answer error: " + e);
-            return true; // fail safe: vanilla popup
+            Debug.Print("[Bangerlord] Incident message error: " + e);
         }
+        return false; // suppress popup and pause entirely
     }
 
     private static int ChooseOption(List<OptionInfo> options)
@@ -182,18 +204,18 @@ internal static class IncidentAutoAnswerPatch
         Hero main = Hero.MainHero;
         if (main != null && main.Gold < McmBridge.TryGetGoldThreshold())
         {
-            int? gold = First(options, o => o.GoldEarn);
+            int? gold = First(options, o => !o.Bad && o.GoldEarn);
             if (gold.HasValue)
             {
                 return gold.Value;
             }
         }
-        return First(options, o => o.RenownGain)
-            ?? First(options, o => o.InfluenceGain)
-            ?? First(options, o => o.RelationGain)
-            ?? First(options, HasUnmaxedPositiveTrait)
-            ?? First(options, o => o.TroopsJoin)
-            ?? First(options, o => o.PrisonersTake)
+        return First(options, o => !o.Bad && o.RenownGain)
+            ?? First(options, o => !o.Bad && o.InfluenceGain)
+            ?? First(options, o => !o.Bad && o.RelationGain)
+            ?? First(options, o => !o.Bad && HasUnmaxedPositiveTrait(o))
+            ?? First(options, o => !o.Bad && o.TroopsJoin)
+            ?? First(options, o => !o.Bad && o.PrisonersTake)
             ?? First(options, o => o.Nothing)
             ?? Fallback(options);
     }
@@ -237,12 +259,28 @@ internal static class IncidentAutoAnswerPatch
     }
 
     /// <summary>
-    /// No reshow fallback (deferred by design): pick the option with the fewest
-    /// effect leaves (least impact), ties broken by lowest index.
+    /// No reshow fallback (deferred by design): avoid options with harmful effects,
+    /// then pick the one with the fewest effect leaves (least impact), ties broken
+    /// by lowest index. If every option is harmful, the fewest leaves win.
     /// </summary>
     private static int Fallback(List<OptionInfo> options)
     {
         OptionInfo best = null;
+        foreach (OptionInfo o in options)
+        {
+            if (o.Bad)
+            {
+                continue;
+            }
+            if (best == null || o.LeafCount < best.LeafCount)
+            {
+                best = o;
+            }
+        }
+        if (best != null)
+        {
+            return best.Index;
+        }
         foreach (OptionInfo o in options)
         {
             if (best == null || o.LeafCount < best.LeafCount)
@@ -373,6 +411,11 @@ internal static class IncidentAutoAnswerPatch
     {
         try
         {
+            // Longest matching trait level name wins, so a name that happens to be
+            // a substring of another cannot shadow the more specific match.
+            TraitObject bestTrait = null;
+            bool bestPositive = false;
+            int bestLength = 0;
             foreach (TraitObject trait in DefaultTraits.Personality)
             {
                 if (trait == null)
@@ -382,15 +425,25 @@ internal static class IncidentAutoAnswerPatch
                 foreach (bool positive in new[] { true, false })
                 {
                     string name = HeroHelper.GetPersonalityTraitChangeName(trait, Hero.MainHero, positive)?.ToString();
-                    if (!string.IsNullOrEmpty(name) && rendered.IndexOf(name.Trim(), StringComparison.OrdinalIgnoreCase) >= 0)
+                    if (string.IsNullOrEmpty(name))
                     {
-                        var target = positive ? info.TraitPositives : info.TraitNegatives;
-                        if (!target.Contains(trait))
-                        {
-                            target.Add(trait);
-                        }
-                        return;
+                        continue;
                     }
+                    string trimmed = name.Trim();
+                    if (trimmed.Length > bestLength && rendered.IndexOf(trimmed, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        bestTrait = trait;
+                        bestPositive = positive;
+                        bestLength = trimmed.Length;
+                    }
+                }
+            }
+            if (bestTrait != null)
+            {
+                var target = bestPositive ? info.TraitPositives : info.TraitNegatives;
+                if (!target.Contains(bestTrait))
+                {
+                    target.Add(bestTrait);
                 }
             }
         }
