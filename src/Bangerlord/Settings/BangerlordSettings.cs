@@ -92,7 +92,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         }
     }
 
-    [SettingPropertyBool("Alt + Take All Troops routes troops to clan parties",
+    [SettingPropertyBool("Alt + Take All Troops sends troops to clan parties",
         Order = 4,
         RequireRestart = false,
         HintText = "When enabled, holding Alt while pressing the Transfer All Troops button (or the Take All Troops hotkey, whatever key it is bound to) in the post-battle Aftermath screen sends the taken troops to your clan's NPC parties instead of to you. Parties that are in a fight, in a siege or plundering a village are skipped, the nearest eligible party is filled first, and troops that do not fit anywhere stay in your party. Disabled by default.")]
@@ -110,7 +110,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         }
     }
 
-    [SettingPropertyBool("Alt + Take All Troops routes garrison troops to clan parties",
+    [SettingPropertyBool("Alt + Take All Troops sends garrison troops to clan parties",
         Order = 5,
         RequireRestart = false,
         HintText = "When enabled, holding Alt while pressing the Transfer All Troops button (or the Take All Troops hotkey) on the Manage Troops screen of a garrison you own sends all garrison troops to your clan's NPC parties instead of to you, letting you evacuate a fief you cannot defend. Militia are not part of the garrison roster and always stay behind; garrison prisoners are not moved. Disabled by default.")]
@@ -149,7 +149,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Verbose diagnostics",
         Order = 7,
         RequireRestart = false,
-        HintText = "When enabled, writes detailed party-screen diagnostics to Documents\\Mount and Blade II Bannerlord\\Bangerlord.log. Leave off unless troubleshooting a routing issue.")]
+        HintText = "When enabled, writes detailed party-screen diagnostics to Documents\\Mount and Blade II Bannerlord\\Bangerlord.log. Leave off unless troubleshooting.")]
     [SettingPropertyGroup("General")]
     public bool VerboseDiagnostics
     {

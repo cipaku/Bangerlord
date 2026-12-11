@@ -16,8 +16,8 @@ Vanilla disables or halves three prisoner-escape perks while the party is at sea
 ### Player clan parties form armies (off by default)
 Vanilla never lets the AI-led parties of your clan (relatives, companions) form armies — only actual clan leaders can, and your clan's leader is you. With this option enabled they behave exactly like lords of AI clans: when the kingdom is at war and the conditions are right, they raise an army of their own, calling nearby lord parties and spending **your clan's influence** to create and maintain it. Your own party is never drafted, and every vanilla gate (influence cost, food, army quota, distance, strength) still applies. The option starts **off**, so installing the mod leaves clan party behavior vanilla until you turn it on.
 
-### Alt + Take All Troops routes battle spoils to clan parties (off by default)
-In the post-battle **Aftermath** screen (the screen where you take the troops and prisoners from the army you just defeated), hold **Alt** and press the vanilla **Transfer All Troops** button (or the **Take All Troops** hotkey, whatever key it is bound to): the taken troops are sent to your clan's NPC parties instead of to you. Only the troop button is routed — the prisoner roster has its own button and is untouched. Parties that are in a fight, in a siege or plundering a village are skipped; the nearest eligible party is filled up to its size limit first, then the next one; whatever does not fit stays in your party. Pressing the button **without** Alt keeps the vanilla behavior (troops come to you).
+### Alt + Take All Troops sends battle troops to clan parties (off by default)
+In the post-battle **Aftermath** screen (the screen where you take the troops and prisoners from the army you just defeated), hold **Alt** and press the vanilla **Transfer All Troops** button (or the **Take All Troops** hotkey, whatever key it is bound to): the taken troops are sent to your clan's NPC parties instead of to you. Only the troop button is affected — the prisoner roster has its own button and is untouched. Parties that are in a fight, in a siege or plundering a village are skipped; the nearest eligible party is filled up to its size limit first, then the next one; whatever does not fit stays in your party. Pressing the button **without** Alt keeps the vanilla behavior (troops come to you).
 
 ### Alt + Take All Troops evacuates garrisons to clan parties (off by default)
 The same **Alt + Transfer All Troops** combo also works on the **Manage Troops** screen of a garrison you own: every garrison troop is sent to your clan's NPC parties instead of to you — an instant evacuation when a doomstack is bearing down on a fief you cannot hold. Militia are not part of the garrison roster and always stay behind; garrison prisoners are not moved; the same eligible-party rules apply (fights, sieges and village raids are skipped, nearest party is filled first, leftovers stay with you).
@@ -38,8 +38,8 @@ On your own party screen, the **Dismiss All Troops** button (whatever key it is 
 | Coastal embark (player fleet) | ON | Vanilla rules: only NPC parties sail from coasts |
 | Prisoner-escape perks work at sea | ON | Vanilla: perks disabled/halved at sea |
 | Player clan parties can form armies | OFF | Vanilla: only clan leaders (for your clan, that is you) can form armies — enable this to let your relatives and companions raise armies too |
-| Alt + Take All Troops routes battle spoils to clan parties | OFF | Vanilla: Transfer All Troops in the post-battle Aftermath screen always brings the troops to your own party |
-| Alt + Take All Troops routes garrison troops to clan parties | OFF | Vanilla: Transfer All Troops on your garrison's Manage Troops screen always brings the troops to your own party |
+| Alt + Take All Troops sends battle troops to clan parties | OFF | Vanilla: Transfer All Troops in the post-battle Aftermath screen always brings the troops to your own party |
+| Alt + Take All Troops sends garrison troops to clan parties | OFF | Vanilla: Transfer All Troops on your garrison's Manage Troops screen always brings the troops to your own party |
 | Alt + Dismiss All Troops sends troops to clan parties | OFF | Vanilla: Dismiss All Troops on your party screen removes the troops from the game |
 
 All options apply live — no campaign restart needed.
