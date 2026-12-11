@@ -22,11 +22,16 @@ internal static class PregnancyPatch
         Debug.Print("[Bangerlord] PregnancyPatch applied");
     }
 
-    private static void CheckAreNearbyPostfix(Hero hero, ref bool __result)
+    private static void CheckAreNearbyPostfix(Hero hero, Hero spouse, ref bool __result)
     {
         try
         {
             if (__result || hero == null || hero == Hero.MainHero)
+            {
+                return;
+            }
+
+            if (spouse == null || !spouse.IsAlive)
             {
                 return;
             }
