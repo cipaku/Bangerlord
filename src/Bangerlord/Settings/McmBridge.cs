@@ -111,6 +111,18 @@ internal static class McmBridge
             return false;
         }
     }
+
+    public static bool TryGetMainHeroPregnancyApart()
+    {
+        try
+        {
+            return McmSettingReader.MainHeroPregnancyApart;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
 }
 
 internal static class McmSettingReader
@@ -132,4 +144,6 @@ internal static class McmSettingReader
     public static bool VerboseDiagnostics => BangerlordSettings.Instance?.VerboseDiagnostics ?? false;
 
     public static bool ClanPregnancyApart => BangerlordSettings.Instance?.ClanPregnancyApart ?? false;
+
+    public static bool MainHeroPregnancyApart => BangerlordSettings.Instance?.MainHeroPregnancyApart ?? false;
 }

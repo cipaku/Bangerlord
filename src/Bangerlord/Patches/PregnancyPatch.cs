@@ -11,7 +11,8 @@ namespace Bangerlord.Patches;
 // without sharing a settlement or party with their spouse (PregnancyCampaignBehavior.CheckAreNearby),
 // but explicitly excludes the player's clan (hero.Clan != Hero.MainHero.Clan).
 // This postfix extends the same 20% chance to married women of the player clan
-// (except the player her/himself), so player-clan couples conceive exactly like AI-clan ones.
+// (option 1) and to the player's own marriage (option 2, relevant when playing a
+// female character), so they conceive exactly like AI-clan couples.
 internal static class PregnancyPatch
 {
     public static void Apply(Harmony harmony)
@@ -26,7 +27,7 @@ internal static class PregnancyPatch
     {
         try
         {
-            if (__result || hero == null || hero == Hero.MainHero)
+            if (__result || hero == null)
             {
                 return;
             }
@@ -36,12 +37,17 @@ internal static class PregnancyPatch
                 return;
             }
 
-            if (!Settings.McmBridge.TryGetClanPregnancyApart())
+            bool clanOption = Settings.McmBridge.TryGetClanPregnancyApart();
+            bool mainHeroOption = Settings.McmBridge.TryGetMainHeroPregnancyApart();
+            if (!clanOption && !mainHeroOption)
             {
                 return;
             }
 
-            if (hero.Clan == Clan.PlayerClan && MBRandom.RandomFloat < 0.2f)
+            bool covered = hero == Hero.MainHero
+                ? mainHeroOption
+                : hero.Clan == Clan.PlayerClan && clanOption;
+            if (covered && MBRandom.RandomFloat < 0.2f)
             {
                 __result = true;
             }

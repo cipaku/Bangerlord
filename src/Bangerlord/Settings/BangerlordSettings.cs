@@ -18,6 +18,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     private bool _dismissTroopRouting = false;
     private bool _verboseDiagnostics = false;
     private bool _clanPregnancyApart = false;
+    private bool _mainHeroPregnancyApart = false;
     private bool _coastalEmbark = true;
     private bool _perksWorkAtSea = true;
 
@@ -178,6 +179,24 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
             if (_clanPregnancyApart != value)
             {
                 _clanPregnancyApart = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyBool("Your own marriage conceives while apart",
+        Order = 9,
+        RequireRestart = false,
+        HintText = "Extends the same 20% daily away-chance to the player's own marriage. Only matters when you play a female character — if you play a male character, your wife is already covered by the clan option above. Disabled by default.")]
+    [SettingPropertyGroup("General")]
+    public bool MainHeroPregnancyApart
+    {
+        get => _mainHeroPregnancyApart;
+        set
+        {
+            if (_mainHeroPregnancyApart != value)
+            {
+                _mainHeroPregnancyApart = value;
                 OnPropertyChanged();
             }
         }

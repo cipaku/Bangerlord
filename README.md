@@ -28,6 +28,9 @@ On your own party screen, the **Dismiss All Troops** button (whatever key it is 
 ### Player clan couples conceive while apart (off by default)
 Vanilla lets married women of AI clans conceive without meeting their husband: on each daily tick there is a 20% chance the couple counts as "together" no matter where they are. Your clan's women do not get that privilege — they must physically share a settlement, party or army with their spouse, so while you are off campaigning your relatives' marriages stay childless. With this option the married women of your clan get the same 20% daily chance as AI clans (the player her/himself is excluded). Everything else is vanilla: age window, pregnancy duration, birth chances, the Virile perk.
 
+### Your own marriage conceives while apart (off by default)
+Extends the same 20% daily away-chance to the player's own marriage. Only matters when you play a female character — if you play a male character, your wife is already covered by the clan option above.
+
 ## Requirements
 
 - Mount & Blade II: Bannerlord **v1.5.x** with the **War Sails** DLC (NavalDLC is required)
@@ -45,6 +48,7 @@ Vanilla lets married women of AI clans conceive without meeting their husband: o
 | Alt + Take All Troops sends garrison troops to clan parties | OFF | Vanilla: Transfer All Troops on your garrison's Manage Troops screen always brings the troops to your own party |
 | Alt + Dismiss All Troops sends troops to clan parties | OFF | Vanilla: Dismiss All Troops on your party screen removes the troops from the game |
 | Player clan couples conceive while apart | OFF | Vanilla: your clan's married women must share a settlement, party or army with their spouse to conceive |
+| Your own marriage conceives while apart | OFF | Vanilla: you must share a settlement, party or army with your spouse to conceive |
 
 All options apply live — no campaign restart needed.
 
