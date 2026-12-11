@@ -25,7 +25,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Apply prisoner perks to the player party only",
         Order = 0,
         RequireRestart = false,
-        HintText = "When enabled, the prisoner perks at sea (Mounted Patrols, Keen Sight, Ransom Broker) only take effect for the player's own party; AI parties keep vanilla behavior at sea. When disabled, every party benefits equally. Disabled by default.")]
+        HintText = "Prisoner perks (Mounted Patrols, Keen Sight, Ransom Broker) benefit only your party; AI parties keep vanilla behavior. Disabled by default.")]
     [SettingPropertyGroup("Perks", GroupOrder = 1)]
     public bool PerksPlayerOnly
     {
@@ -43,7 +43,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Coastal embark (player fleet)",
         Order = 0,
         RequireRestart = false,
-        HintText = "When enabled, the player can embark a fleet exactly like NPC parties: own at least one ship, go to any coast and click on the water. With no ships owned, the vanilla cannot-travel cursor is shown. Enabled by default.")]
+        HintText = "Lets you embark like NPC parties: own a ship, ride to a coast, click the water. Enabled by default.")]
     [SettingPropertyGroup("Sea travel", GroupOrder = 0)]
     public bool CoastalEmbark
     {
@@ -61,7 +61,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Prisoner-escape perks work at sea",
         Order = 1,
         RequireRestart = false,
-        HintText = "When enabled, Mounted Patrols, Keen Sight and Ransom Broker reduce prisoner escape chance at full strength while the party is at sea, instead of being disabled or halved. Enabled by default.")]
+        HintText = "Mounted Patrols, Keen Sight and Ransom Broker keep full strength at sea instead of being disabled or halved. Enabled by default.")]
     [SettingPropertyGroup("Perks", GroupOrder = 1)]
     public bool PerksWorkAtSea
     {
@@ -79,7 +79,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Player clan parties can form armies",
         Order = 0,
         RequireRestart = false,
-        HintText = "When enabled, parties of your clan led by relatives or companions form and lead armies exactly like lords of AI clans do, spending your clan's influence to raise and maintain them. Your own party is never drafted into their armies. Requires your clan to be in a kingdom. Disabled by default.")]
+        HintText = "Your relatives' and companions' parties form and lead armies like AI lords, spending your clan's influence. Your own party is never drafted. Disabled by default.")]
     [SettingPropertyGroup("Clan", GroupOrder = 2)]
     public bool ClanPartiesFormArmies
     {
@@ -97,7 +97,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Alt + Take All Troops sends troops to clan parties",
         Order = 0,
         RequireRestart = false,
-        HintText = "When enabled, holding Alt while pressing the Transfer All Troops button (or the Take All Troops hotkey, whatever key it is bound to) in the post-battle Aftermath screen sends the taken troops to your clan's NPC parties instead of to you. Parties that are in a fight, in a siege or plundering a village are skipped, the nearest eligible party is filled first, and troops that do not fit anywhere stay in your party. Disabled by default.")]
+        HintText = "Hold Alt while pressing Transfer All Troops in the post-battle Aftermath screen: taken troops go to your clan's NPC parties instead of you. Busy parties (fighting, sieging, raiding) are skipped, nearest is filled first, leftovers stay with you. Disabled by default.")]
     [SettingPropertyGroup("Troops", GroupOrder = 3)]
     public bool ClanTroopRouting
     {
@@ -115,7 +115,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Alt + Take All Troops sends garrison troops to clan parties",
         Order = 1,
         RequireRestart = false,
-        HintText = "When enabled, holding Alt while pressing the Transfer All Troops button (or the Take All Troops hotkey) on the Manage Troops screen of a garrison you own sends all garrison troops to your clan's NPC parties instead of to you, letting you evacuate a fief you cannot defend. Militia are not part of the garrison roster and always stay behind; garrison prisoners are not moved. Disabled by default.")]
+        HintText = "Hold Alt while pressing Transfer All Troops on your garrison's Manage Troops screen: garrison troops go to your clan's NPC parties — instant evacuation. Militia stay behind, garrison prisoners are not moved. Disabled by default.")]
     [SettingPropertyGroup("Troops", GroupOrder = 3)]
     public bool GarrisonTroopRouting
     {
@@ -133,7 +133,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Alt + Dismiss All Troops sends troops to clan parties",
         Order = 2,
         RequireRestart = false,
-        HintText = "When enabled, holding Alt while pressing the Dismiss All Troops button (the button that normally discards your unlocked troops, whatever key it is bound to) on your party screen sends those troops to your clan's NPC parties instead of removing them from the game. Locked troops and heroes are never touched; the nearest eligible party is filled first and troops that do not fit stay with you. Without Alt the button keeps dismissing as in vanilla. Disabled by default.")]
+        HintText = "Hold Alt while pressing Dismiss All Troops on your party screen: dismissed troops go to your clan's NPC parties instead of being deleted. Locked troops and heroes are never touched. Without Alt, vanilla dismissal. Disabled by default.")]
     [SettingPropertyGroup("Troops", GroupOrder = 3)]
     public bool DismissTroopRouting
     {
@@ -169,7 +169,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Player clan couples conceive while apart",
         Order = 1,
         RequireRestart = false,
-        HintText = "Vanilla lets married women of AI clans conceive without meeting their husband (a 20% daily chance counts as being together), but your clan's women must actually share a settlement, party or army with their spouse. When enabled, the wives of your clan get the same 20% daily chance as AI clans, so they keep having children even while you and your lords are campaigning. Disabled by default.")]
+        HintText = "Gives your clan's married women the same 20% daily chance AI-clan wives have to conceive without meeting their husband. Disabled by default.")]
     [SettingPropertyGroup("Clan", GroupOrder = 2)]
     public bool ClanPregnancyApart
     {
@@ -187,7 +187,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Your own marriage conceives while apart",
         Order = 2,
         RequireRestart = false,
-        HintText = "Extends the same 20% daily away-chance to the player's own marriage. Only matters when you play a female character — if you play a male character, your wife is already covered by the clan option above. Disabled by default.")]
+        HintText = "Same away-chance for your own marriage. Only matters for a female character — a male character's wife is already covered by the option above. Disabled by default.")]
     [SettingPropertyGroup("Clan", GroupOrder = 2)]
     public bool MainHeroPregnancyApart
     {
