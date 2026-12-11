@@ -1,6 +1,7 @@
 using MCM.Abstractions.Attributes;
 using MCM.Abstractions.Attributes.v2;
 using MCM.Abstractions.Base.Global;
+using MCM.Common;
 
 namespace Bangerlord.Settings;
 
@@ -21,6 +22,14 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     private bool _mainHeroPregnancyApart = false;
     private bool _coastalEmbark = true;
     private bool _perksWorkAtSea = true;
+    private bool _autoAnswerEvents = false;
+    private int _goldPriorityThreshold = 50000;
+    private Dropdown<string> _autoAnswerPreset = new Dropdown<string>(new[]
+    {
+        "Pick nothing when possible",
+        "Bangerlord (priority list)",
+        "Bangertoad (worst outcomes)"
+    }, 1);
 
     [SettingPropertyBool("Prisoner-escape perks work at sea in full for player only",
         Order = 1,
@@ -143,6 +152,63 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
             if (_dismissTroopRouting != value)
             {
                 _dismissTroopRouting = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyBool("Auto-answer event popups",
+        Order = 0,
+        RequireRestart = false,
+        HintText = "Answers event popups (the choices that pause the game) without showing them, then writes the event, choice and outcome to the message log. If no option fits the preset, the least impactful option is picked. Disabled by default.")]
+    [SettingPropertyGroup("Events", GroupOrder = 5)]
+    public bool AutoAnswerEvents
+    {
+        get => _autoAnswerEvents;
+        set
+        {
+            if (_autoAnswerEvents != value)
+            {
+                _autoAnswerEvents = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyDropdown("Auto-answer preset",
+        Order = 1,
+        RequireRestart = false,
+        HintText = "Pick nothing when possible: always choose a 'Nothing happens' option if the event has one. Bangerlord: prefers gold (while below the gold threshold), then renown, influence, relations, positive traits until maxed, troops joining, prisoners, nothing. Bangertoad: prefers negative trait changes, then nothing.")]
+    [SettingPropertyGroup("Events", GroupOrder = 5)]
+    public Dropdown<string> AutoAnswerPreset
+    {
+        get => _autoAnswerPreset;
+        set
+        {
+            if (value != null && !ReferenceEquals(value, _autoAnswerPreset))
+            {
+                _autoAnswerPreset = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyInteger("Gold priority threshold",
+        0,
+        100000000,
+        "0",
+        Order = 2,
+        RequireRestart = false,
+        HintText = "Bangerlord preset prefers gold-earning options only while your gold is below this amount.")]
+    [SettingPropertyGroup("Events", GroupOrder = 5)]
+    public int GoldPriorityThreshold
+    {
+        get => _goldPriorityThreshold;
+        set
+        {
+            if (_goldPriorityThreshold != value)
+            {
+                _goldPriorityThreshold = value;
                 OnPropertyChanged();
             }
         }

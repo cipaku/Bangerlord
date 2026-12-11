@@ -123,6 +123,42 @@ internal static class McmBridge
             return false;
         }
     }
+
+    public static bool TryGetAutoAnswerEvents()
+    {
+        try
+        {
+            return McmSettingReader.AutoAnswerEvents;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    public static int TryGetAutoAnswerPresetIndex()
+    {
+        try
+        {
+            return McmSettingReader.AutoAnswerPresetIndex;
+        }
+        catch (Exception)
+        {
+            return 1;
+        }
+    }
+
+    public static int TryGetGoldThreshold()
+    {
+        try
+        {
+            return McmSettingReader.GoldPriorityThreshold;
+        }
+        catch (Exception)
+        {
+            return 50000;
+        }
+    }
 }
 
 internal static class McmSettingReader
@@ -146,4 +182,10 @@ internal static class McmSettingReader
     public static bool ClanPregnancyApart => BangerlordSettings.Instance?.ClanPregnancyApart ?? false;
 
     public static bool MainHeroPregnancyApart => BangerlordSettings.Instance?.MainHeroPregnancyApart ?? false;
+
+    public static bool AutoAnswerEvents => BangerlordSettings.Instance?.AutoAnswerEvents ?? false;
+
+    public static int AutoAnswerPresetIndex => BangerlordSettings.Instance?.AutoAnswerPreset?.SelectedIndex ?? 1;
+
+    public static int GoldPriorityThreshold => BangerlordSettings.Instance?.GoldPriorityThreshold ?? 50000;
 }

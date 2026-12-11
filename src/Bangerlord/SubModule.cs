@@ -21,6 +21,7 @@ public class SubModule : MBSubModuleBase
             Patches.ArmyCreationPatch.Apply(harmony);
             Patches.PartyScreenTroopRoutingPatch.Apply(harmony);
             Patches.PregnancyPatch.Apply(harmony);
+            Patches.IncidentAutoAnswerPatch.Apply(harmony);
         }
         catch (Exception e)
         {
