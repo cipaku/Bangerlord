@@ -149,6 +149,15 @@ internal static class IncidentAutoAnswerPatch
             // (the player picking again would apply everything twice).
             Debug.Print("[Bangerlord] Incident effect error: " + e);
             ModLog.Info("[Bangerlord] Incident effect error: " + e);
+            // Vanilla registers the cooldown only after all effects succeed; make
+            // sure the incident still gets resolved so it cannot retrigger.
+            try
+            {
+                Campaign.Current?.IncidentManager?.IncidentResolved(incident);
+            }
+            catch (Exception)
+            {
+            }
             return false;
         }
 
