@@ -17,6 +17,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     private bool _garrisonTroopRouting = false;
     private bool _dismissTroopRouting = false;
     private bool _verboseDiagnostics = false;
+    private bool _clanPregnancyApart = false;
     private bool _coastalEmbark = true;
     private bool _perksWorkAtSea = true;
 
@@ -159,6 +160,24 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
             if (_verboseDiagnostics != value)
             {
                 _verboseDiagnostics = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyBool("Player clan couples conceive while apart",
+        Order = 8,
+        RequireRestart = false,
+        HintText = "Vanilla lets married women of AI clans conceive without meeting their husband (a 20% daily chance counts as being together), but your clan's women must actually share a settlement, party or army with their spouse. When enabled, the wives of your clan get the same 20% daily chance as AI clans, so they keep having children even while you and your lords are campaigning. Disabled by default.")]
+    [SettingPropertyGroup("General")]
+    public bool ClanPregnancyApart
+    {
+        get => _clanPregnancyApart;
+        set
+        {
+            if (_clanPregnancyApart != value)
+            {
+                _clanPregnancyApart = value;
                 OnPropertyChanged();
             }
         }

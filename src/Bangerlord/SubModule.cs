@@ -20,6 +20,7 @@ public class SubModule : MBSubModuleBase
             Patches.PerkHelperPatch.Apply(harmony);
             Patches.ArmyCreationPatch.Apply(harmony);
             Patches.PartyScreenTroopRoutingPatch.Apply(harmony);
+            Patches.PregnancyPatch.Apply(harmony);
         }
         catch (Exception e)
         {

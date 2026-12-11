@@ -25,6 +25,9 @@ The same **Alt + Transfer All Troops** combo also works on the **Manage Troops**
 ### Alt + Dismiss All Troops sends troops to clan parties (off by default)
 On your own party screen, the **Dismiss All Troops** button (whatever key it is bound to) normally throws every unlocked troop out of your party and out of the game. With this option, hold **Alt** while pressing it and those troops are sent to your clan's NPC parties instead — useful for handing off surplus stacks without talking to each leader. Locked troops and heroes are never touched; pressing the button without Alt keeps the vanilla dismissal.
 
+### Player clan couples conceive while apart (off by default)
+Vanilla lets married women of AI clans conceive without meeting their husband: on each daily tick there is a 20% chance the couple counts as "together" no matter where they are. Your clan's women do not get that privilege — they must physically share a settlement, party or army with their spouse, so while you are off campaigning your relatives' marriages stay childless. With this option the married women of your clan get the same 20% daily chance as AI clans (the player her/himself is excluded). Everything else is vanilla: age window, pregnancy duration, birth chances, the Virile perk.
+
 ## Requirements
 
 - Mount & Blade II: Bannerlord **v1.5.x** with the **War Sails** DLC (NavalDLC is required)
@@ -41,6 +44,7 @@ On your own party screen, the **Dismiss All Troops** button (whatever key it is 
 | Alt + Take All Troops sends battle troops to clan parties | OFF | Vanilla: Transfer All Troops in the post-battle Aftermath screen always brings the troops to your own party |
 | Alt + Take All Troops sends garrison troops to clan parties | OFF | Vanilla: Transfer All Troops on your garrison's Manage Troops screen always brings the troops to your own party |
 | Alt + Dismiss All Troops sends troops to clan parties | OFF | Vanilla: Dismiss All Troops on your party screen removes the troops from the game |
+| Player clan couples conceive while apart | OFF | Vanilla: your clan's married women must share a settlement, party or army with their spouse to conceive |
 
 All options apply live — no campaign restart needed.
 
