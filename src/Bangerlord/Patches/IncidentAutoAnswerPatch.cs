@@ -55,6 +55,7 @@ internal static class IncidentAutoAnswerPatch
     {
         public int Index;
         public int LeafCount;
+        public int BadLeafCount;
         public bool Nothing;
         public bool GoldEarn;
         public bool RenownGain;
@@ -79,7 +80,7 @@ internal static class IncidentAutoAnswerPatch
             if (Bad) parts.Add("bad");
             foreach (TraitObject t in TraitPositives) parts.Add("trait+ " + t.StringId);
             foreach (TraitObject t in TraitNegatives) parts.Add("trait- " + t.StringId);
-            return "leaves=" + LeafCount + (parts.Count > 0 ? "; " + string.Join(", ", parts) : "; other");
+            return "leaves=" + LeafCount + " badLeaves=" + BadLeafCount + (parts.Count > 0 ? "; " + string.Join(", ", parts) : "; other");
         }
     }
 
@@ -273,8 +274,8 @@ internal static class IncidentAutoAnswerPatch
 
     /// <summary>
     /// Bangertoad's "worst outcome" pick: among options with harmful effects, the
-    /// one with the most effects (most harm happening at once), ties broken by
-    /// lowest index.
+    /// one with the most harmful effects (most harm happening at once), ties broken
+    /// by lowest index.
     /// </summary>
     private static int? WorstOption(List<OptionInfo> options)
     {
@@ -285,7 +286,7 @@ internal static class IncidentAutoAnswerPatch
             {
                 continue;
             }
-            if (worst == null || o.LeafCount > worst.LeafCount)
+            if (worst == null || o.BadLeafCount > worst.BadLeafCount)
             {
                 worst = o;
             }
@@ -437,6 +438,7 @@ internal static class IncidentAutoAnswerPatch
         else if (BadHintIds.Contains(id))
         {
             info.Bad = true;
+            info.BadLeafCount++;
         }
         // Everything else (heal, XP, upgrades, figureheads, ship repair, settlement
         // stats, ...) stays unclassified and is only reachable via the fallback.
