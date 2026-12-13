@@ -148,6 +148,18 @@ internal static class McmBridge
         }
     }
 
+    public static bool TryGetSameCultureBrides()
+    {
+        try
+        {
+            return McmSettingReader.SameCultureBrides;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
     public static int TryGetGoldThreshold()
     {
         try
@@ -182,6 +194,8 @@ internal static class McmSettingReader
     public static bool ClanPregnancyApart => BangerlordSettings.Instance?.ClanPregnancyApart ?? false;
 
     public static bool MainHeroPregnancyApart => BangerlordSettings.Instance?.MainHeroPregnancyApart ?? false;
+
+    public static bool SameCultureBrides => BangerlordSettings.Instance?.SameCultureBrides ?? false;
 
     public static bool AutoAnswerEvents => BangerlordSettings.Instance?.AutoAnswerEvents ?? false;
 

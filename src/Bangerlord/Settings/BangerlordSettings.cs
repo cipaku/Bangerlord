@@ -20,6 +20,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     private bool _verboseDiagnostics = false;
     private bool _clanPregnancyApart = false;
     private bool _mainHeroPregnancyApart = false;
+    private bool _sameCultureBrides = false;
     private bool _coastalEmbark = true;
     private bool _perksWorkAtSea = true;
     private bool _autoAnswerEvents = false;
@@ -209,6 +210,24 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
             if (_goldPriorityThreshold != value)
             {
                 _goldPriorityThreshold = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyBool("AI marriage offers: same-culture brides of childbearing age only",
+        Order = 3,
+        RequireRestart = false,
+        HintText = "AI clans only send marriage offers for your clan's men when the offered bride is of the same culture and between 18 and 45 years old. Offers for your clan's women and your own marriage are unaffected. Disabled by default.")]
+    [SettingPropertyGroup("Clan", GroupOrder = 2)]
+    public bool SameCultureBrides
+    {
+        get => _sameCultureBrides;
+        set
+        {
+            if (_sameCultureBrides != value)
+            {
+                _sameCultureBrides = value;
                 OnPropertyChanged();
             }
         }
