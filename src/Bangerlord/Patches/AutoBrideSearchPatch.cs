@@ -24,7 +24,7 @@ internal static class AutoBrideSearchPatch
 {
     private const float MinChildbearingAge = 18f;
 
-    private static readonly Color MessageColor = Color.ConvertStringToColor("#C77DFFFF");
+    private static readonly Color MessageColor = Color.ConvertStringToColor("#FF69B4FF");
 
     private static int _lastRunYear;
     private static bool _yearInitialized;
