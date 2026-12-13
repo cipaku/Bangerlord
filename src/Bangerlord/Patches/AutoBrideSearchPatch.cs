@@ -230,7 +230,7 @@ internal static class AutoBrideSearchPatch
             // Cap the dowry at the configured percentage of the clan's funds
             // (Clan.Gold is the clan leader's gold - the same pocket the dowry
             // is paid from).
-            int dowryCap = Math.Max(0, Clan.PlayerClan.Gold * McmBridge.TryGetBrideMaxDowryPercent() / 100);
+            int dowryCap = (int)Math.Min(int.MaxValue, Math.Max(0L, (long)Clan.PlayerClan.Gold * McmBridge.TryGetBrideMaxDowryPercent() / 100));
             if (price > dowryCap)
             {
                 // Dowry above the cap -> rejected, try the next bride.

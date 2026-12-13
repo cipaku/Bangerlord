@@ -108,7 +108,8 @@ internal static class ArmyCreationPatch
             }
             int influenceCost = Campaign.Current.Models.ArmyManagementCalculationModel.CalculatePartyInfluenceCost(mobileParty, candidate);
             float estimatedStrength = candidate.Party.EstimatedStrength;
-            float healthRatio = 1f - (float)candidate.Party.MemberRoster.TotalWounded / (float)candidate.Party.MemberRoster.TotalManCount;
+            int totalManCount = candidate.Party.MemberRoster.TotalManCount;
+            float healthRatio = totalManCount > 0 ? 1f - (float)candidate.Party.MemberRoster.TotalWounded / totalManCount : 0f;
             candidates.Add((candidate, estimatedStrength / ((float)influenceCost + 0.1f) * healthRatio, influenceCost));
         }
         candidates = candidates.OrderBy(candidate => candidate.score).ToList();
