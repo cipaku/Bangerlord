@@ -28,6 +28,7 @@ internal static class AutoBrideSearchPatch
 
     private static int _lastRunYear;
     private static bool _yearInitialized;
+    private static Campaign _lastCampaign;
 
     public static void Apply(Harmony harmony)
     {
@@ -36,7 +37,7 @@ internal static class AutoBrideSearchPatch
         // it (NullReferenceException). Patch the event raiser instead - it runs
         // once per clan per day tick, by which time a campaign always exists.
         harmony.Patch(
-            AccessTools.Method(typeof(CampaignEvents), "DailyTickClan"),
+            AccessTools.Method(typeof(CampaignEvents), "DailyTickClan", new[] { typeof(Clan) }),
             postfix: new HarmonyMethod(AccessTools.Method(typeof(AutoBrideSearchPatch), nameof(OnDailyTickClan))));
         Debug.Print("[Bangerlord] AutoBrideSearchPatch applied");
     }
@@ -48,6 +49,15 @@ internal static class AutoBrideSearchPatch
             if (clan != Clan.PlayerClan)
             {
                 return;
+            }
+
+            // Statics survive campaign changes within one process; loading a
+            // different save must re-baseline the year instead of comparing
+            // against the previous campaign's year.
+            if (_lastCampaign != Campaign.Current)
+            {
+                _lastCampaign = Campaign.Current;
+                _yearInitialized = false;
             }
 
             int year = CampaignTime.Now.GetYear;
