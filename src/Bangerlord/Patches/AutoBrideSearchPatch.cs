@@ -31,15 +31,21 @@ internal static class AutoBrideSearchPatch
 
     public static void Apply(Harmony harmony)
     {
-        CampaignEvents.DailyTickClanEvent.AddNonSerializedListener(typeof(AutoBrideSearchPatch), OnDailyTickClan);
+        // Do not register on CampaignEvents.DailyTickClanEvent here: at submodule
+        // load Campaign.Current is still null and the event getter dereferences
+        // it (NullReferenceException). Patch the event raiser instead - it runs
+        // once per clan per day tick, by which time a campaign always exists.
+        harmony.Patch(
+            AccessTools.Method(typeof(CampaignEvents), "DailyTickClan"),
+            postfix: new HarmonyMethod(AccessTools.Method(typeof(AutoBrideSearchPatch), nameof(OnDailyTickClan))));
         Debug.Print("[Bangerlord] AutoBrideSearchPatch applied");
     }
 
-    private static void OnDailyTickClan(Clan consideringClan)
+    private static void OnDailyTickClan(Clan clan)
     {
         try
         {
-            if (consideringClan != Clan.PlayerClan)
+            if (clan != Clan.PlayerClan)
             {
                 return;
             }
@@ -52,6 +58,12 @@ internal static class AutoBrideSearchPatch
                 // the first daily tick of every NEW in-game year.
                 _yearInitialized = true;
                 _lastRunYear = year;
+                // Loaded exactly on the first day of a year: don't skip this
+                // year's search just because no year boundary was crossed here.
+                if (CampaignTime.Now.GetDayOfYear == 0 && McmBridge.TryGetAutoBrideSearch())
+                {
+                    RunBrideSearch();
+                }
                 return;
             }
 

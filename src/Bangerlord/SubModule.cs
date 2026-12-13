@@ -15,19 +15,31 @@ public class SubModule : MBSubModuleBase
         try
         {
             Harmony harmony = new Harmony(HarmonyId);
-            Patches.NavalPartyNavigationModelPatch.Apply(harmony);
-            Patches.CheckTransitionParallelPatch.Apply(harmony);
-            Patches.PerkHelperPatch.Apply(harmony);
-            Patches.ArmyCreationPatch.Apply(harmony);
-            Patches.PartyScreenTroopRoutingPatch.Apply(harmony);
-            Patches.PregnancyPatch.Apply(harmony);
-            Patches.MarriageOfferRestrictionPatch.Apply(harmony);
-            Patches.AutoBrideSearchPatch.Apply(harmony);
-            Patches.IncidentAutoAnswerPatch.Apply(harmony);
+            ApplyPatch(harmony, "NavalPartyNavigationModel", Patches.NavalPartyNavigationModelPatch.Apply);
+            ApplyPatch(harmony, "CheckTransitionParallel", Patches.CheckTransitionParallelPatch.Apply);
+            ApplyPatch(harmony, "PerkHelper", Patches.PerkHelperPatch.Apply);
+            ApplyPatch(harmony, "ArmyCreation", Patches.ArmyCreationPatch.Apply);
+            ApplyPatch(harmony, "PartyScreenTroopRouting", Patches.PartyScreenTroopRoutingPatch.Apply);
+            ApplyPatch(harmony, "Pregnancy", Patches.PregnancyPatch.Apply);
+            ApplyPatch(harmony, "MarriageOfferRestriction", Patches.MarriageOfferRestrictionPatch.Apply);
+            ApplyPatch(harmony, "AutoBrideSearch", Patches.AutoBrideSearchPatch.Apply);
+            ApplyPatch(harmony, "IncidentAutoAnswer", Patches.IncidentAutoAnswerPatch.Apply);
         }
         catch (Exception e)
         {
             Debug.Print("[Bangerlord] Failed to apply patches: " + e);
+        }
+    }
+
+    private static void ApplyPatch(Harmony harmony, string name, Action<Harmony> apply)
+    {
+        try
+        {
+            apply(harmony);
+        }
+        catch (Exception e)
+        {
+            Debug.Print("[Bangerlord] Failed to apply patch " + name + ": " + e);
         }
     }
 }
