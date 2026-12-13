@@ -23,6 +23,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     private bool _brideSameCulture = false;
     private bool _brideAgeLimit = false;
     private int _brideMaxAge = 40;
+    private bool _autoBrideSearch = false;
     private bool _coastalEmbark = true;
     private bool _perksWorkAtSea = true;
     private bool _autoAnswerEvents = false;
@@ -269,6 +270,24 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
             if (_brideMaxAge != value)
             {
                 _brideMaxAge = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyBool("Automatically look for brides",
+        Order = 5,
+        RequireRestart = false,
+        HintText = "Once per year, on the first day, every unmarried male NPC of your clan searches for a bride: candidates pass vanilla suitability plus the active bride rules above and are tried youngest first. Proposals are real vanilla barter deals - the bride's clan gets a gold dowry from your clan leader, and the deal only goes through if both sides come out even; otherwise the next-youngest candidate is tried. Disabled by default.")]
+    [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
+    public bool AutoBrideSearch
+    {
+        get => _autoBrideSearch;
+        set
+        {
+            if (_autoBrideSearch != value)
+            {
+                _autoBrideSearch = value;
                 OnPropertyChanged();
             }
         }

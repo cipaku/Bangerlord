@@ -39,6 +39,9 @@ AI clans send marriage offers for your clan's members on their own. Two independ
 
 Blocked offers never appear; the next day another clan or member can roll again. Offers for your clan's women (who leave the clan on marriage anyway) and your own marriage are unaffected. Blocked offers are logged to Bangerlord.log.
 
+### Automatic bride search (off by default)
+Once per year, on the first day, every unmarried male NPC of your clan looks for a wife. Candidates are all living unmarried women who pass vanilla marriage suitability (opposite gender, not related, suitable clans) plus whichever bride rules are active above (same culture, childbearing age), and are tried **youngest first**. Proposals are real vanilla barter deals: the bride's clan receives a gold dowry from your clan leader, and the deal only goes through if both sides come out even — otherwise the proposal is rejected and the next-youngest candidate is tried. Marriages and rejections are reported in the message log (purple) and Bangerlord.log.
+
 ### Auto-answer event popups (off by default)
 Event popups (the choices that pause the game with 2-4 options) are answered without ever showing the window or pausing the game. Each answered event, the chosen option and its outcome are written to the message log in a distinct purple so you can see the smasher at work. Three presets:
 
@@ -69,6 +72,7 @@ If no option fits the preset, the least impactful option is chosen: harmful opti
 | AI marriage offers: same-culture brides only | OFF | Vanilla: AI clans may offer any bride for your clan's men |
 | AI marriage offers: brides of childbearing age only | OFF | Vanilla: AI clans may offer brides of any age |
 | Maximum bride age | 40 | Only used while 'brides of childbearing age only' is on |
+| Automatically look for brides | OFF | Vanilla: your clan's men stay unmarried unless AI clans send offers or you arrange weddings yourself |
 | Auto-answer event popups | OFF | Vanilla: event popups appear and pause the game until you pick an option |
 | Auto-answer preset | Bangerlord (priority list) | Preset used by the auto-answer option above |
 | Gold priority threshold | 50000 | Only affects the Bangerlord preset's gold preference |
