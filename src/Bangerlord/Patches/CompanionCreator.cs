@@ -112,6 +112,8 @@ internal static class CompanionCreator
             {
             }
 
+            ApplyRoleProfile(hero, roleIndex, age);
+
             hero.ChangeState(Hero.CharacterStates.Active);
             AdjustEquipments(hero);
             EnterSettlementAction.ApplyForCharacterOnly(hero, settlement);
@@ -147,6 +149,54 @@ internal static class CompanionCreator
             ModLog.Info("[Bangerlord] Companion creation error: " + e);
             try { Notify("Companion creation failed (see Bangerlord.log)."); }
             catch (Exception) { }
+        }
+    }
+
+    /// <summary>
+    /// Focused skill floors for the non-combat roles, whose vanilla wanderer
+    /// templates are weak or absent per culture (e.g. Battania female
+    /// Leadership/Steward are 0 in the template data). Primary skill scales
+    /// with requested age (130 at 18, +4/year, cap 210); secondaries are
+    /// fractions of it. Floors only: a template value above the floor is kept.
+    /// Captains (roles 3-5) keep pure vanilla template skills, which are
+    /// already strong for combat skills.
+    /// </summary>
+    private static void ApplyRoleProfile(Hero hero, int roleIndex, int age)
+    {
+        int primary = Math.Min(210, 130 + Math.Max(0, age - 18) * 4);
+        try
+        {
+            switch (roleIndex)
+            {
+                case 0: // Party leader
+                    RaiseSkill(hero, DefaultSkills.Leadership, primary);
+                    RaiseSkill(hero, DefaultSkills.Tactics, primary * 3 / 4);
+                    RaiseSkill(hero, DefaultSkills.Steward, primary * 3 / 5);
+                    break;
+                case 1: // Trader
+                    RaiseSkill(hero, DefaultSkills.Trade, primary);
+                    RaiseSkill(hero, DefaultSkills.Roguery, primary * 3 / 5);
+                    RaiseSkill(hero, DefaultSkills.Charm, primary / 2);
+                    break;
+                case 2: // Governor
+                    RaiseSkill(hero, DefaultSkills.Steward, primary);
+                    RaiseSkill(hero, DefaultSkills.Leadership, primary * 3 / 5);
+                    RaiseSkill(hero, DefaultSkills.Trade, primary / 2);
+                    RaiseSkill(hero, DefaultSkills.Charm, primary / 2);
+                    break;
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.Print("[Bangerlord] Companion role profile failed: " + e);
+        }
+    }
+
+    private static void RaiseSkill(Hero hero, SkillObject skill, int floor)
+    {
+        if (hero.GetSkillValue(skill) < floor)
+        {
+            hero.SetSkillValue(skill, floor);
         }
     }
 

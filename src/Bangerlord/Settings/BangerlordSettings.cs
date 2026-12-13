@@ -465,7 +465,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         "0",
         Order = 4,
         RequireRestart = false,
-        HintText = "Age of the created companion. 18 (the minimum adult age) by default. Skills come from the template and do not scale with age, matching vanilla spawns.")]
+        HintText = "Age of the created companion. 18 (the minimum adult age) by default. Party leader/Trader/Governor gain focused role skills scaling with age; captains keep vanilla template skills.")]
     [SettingPropertyGroup("Companion Creator", GroupOrder = 0)]
     public int CompanionAge
     {
