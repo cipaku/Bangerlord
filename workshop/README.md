@@ -27,8 +27,8 @@ image, then calls the uploader with `WorkshopCreate.xml`. When it finishes:
 ## Future updates
 
 1. Update the mod files in `Modules\Bangerlord` (new DLL etc.).
-2. Open `WorkshopUpdate.xml` in Notepad and replace `3855428488`
-   (already contains the ID, 3855428488); optionally edit the change notes.
+2. `WorkshopUpdate.xml` already contains the item ID (3855428488); optionally edit the
+   change notes.
 3. Double-click `Update-Workshop.bat`.
 
 ## Notes
