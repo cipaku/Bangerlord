@@ -24,6 +24,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     private bool _brideAgeLimit = false;
     private int _brideMaxAge = 40;
     private bool _autoBrideSearch = false;
+    private int _brideMaxDowryPercent = 10;
     private bool _coastalEmbark = true;
     private bool _perksWorkAtSea = true;
     private bool _autoAnswerEvents = false;
@@ -278,7 +279,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Automatically look for brides",
         Order = 5,
         RequireRestart = false,
-        HintText = "Once per year, on the first day, every unmarried male NPC of your clan searches for a bride: candidates pass vanilla suitability plus the active bride rules above and are tried youngest first. The bride's clan quotes its price for the match and your clan leader pays it as a gold dowry (like arranging a marriage in the barter screen); if the dowry is unaffordable the next-youngest candidate is tried. Disabled by default.")]
+        HintText = "Once per year, on the first day, every unmarried male NPC of your clan searches for a bride: candidates pass vanilla suitability plus the active bride rules above and are tried youngest first. The bride's clan quotes its price for the match and your clan leader pays it as a gold dowry (like arranging a marriage in the barter screen); dowries above the maximum dowry percentage below are rejected and the next-youngest candidate is tried. Disabled by default.")]
     [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
     public bool AutoBrideSearch
     {
@@ -288,6 +289,27 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
             if (_autoBrideSearch != value)
             {
                 _autoBrideSearch = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyInteger("Maximum dowry as % of clan funds",
+        5,
+        25,
+        "0",
+        Order = 6,
+        RequireRestart = false,
+        HintText = "While the automatic bride search is on, the dowry paid for a bride cannot exceed this percentage of your clan funds (your clan leader's gold). A bride whose price is higher is rejected and the next-youngest candidate is tried.")]
+    [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
+    public int BrideMaxDowryPercent
+    {
+        get => _brideMaxDowryPercent;
+        set
+        {
+            if (_brideMaxDowryPercent != value)
+            {
+                _brideMaxDowryPercent = value;
                 OnPropertyChanged();
             }
         }

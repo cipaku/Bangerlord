@@ -196,6 +196,18 @@ internal static class McmBridge
         }
     }
 
+    public static int TryGetBrideMaxDowryPercent()
+    {
+        try
+        {
+            return McmSettingReader.BrideMaxDowryPercent;
+        }
+        catch (Exception)
+        {
+            return 10;
+        }
+    }
+
     public static int TryGetGoldThreshold()
     {
         try
@@ -238,6 +250,8 @@ internal static class McmSettingReader
     public static int BrideMaxAge => BangerlordSettings.Instance?.BrideMaxAge ?? 40;
 
     public static bool AutoBrideSearch => BangerlordSettings.Instance?.AutoBrideSearch ?? false;
+
+    public static int BrideMaxDowryPercent => BangerlordSettings.Instance?.BrideMaxDowryPercent ?? 10;
 
     public static bool AutoAnswerEvents => BangerlordSettings.Instance?.AutoAnswerEvents ?? false;
 

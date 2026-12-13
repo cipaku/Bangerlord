@@ -40,7 +40,7 @@ AI clans send marriage offers for your clan's members on their own. Two independ
 Blocked offers never appear; the next day another clan or member can roll again. Offers for your clan's women (who leave the clan on marriage anyway) and your own marriage are unaffected. Blocked offers are logged to Bangerlord.log.
 
 ### Automatic bride search (off by default)
-Once per year, on the first day, every unmarried male NPC of your clan looks for a wife. Candidates are all living unmarried women who pass vanilla marriage suitability (opposite gender, not related, suitable clans) plus whichever bride rules are active above (same culture, childbearing age), and are tried **youngest first**. Each proposal is a paid arrangement: the bride's clan quotes its vanilla price for the match and your clan leader pays it as a gold dowry (like arranging a marriage in the barter screen) — if the dowry is unaffordable the proposal is rejected and the next-youngest candidate is tried. Marriages and rejections are reported in the message log (bright pink) and Bangerlord.log.
+Once per year, on the first day, every unmarried male NPC of your clan looks for a wife. Candidates are all living unmarried women who pass vanilla marriage suitability (opposite gender, not related, suitable clans) plus whichever bride rules are active above (same culture, childbearing age), and are tried **youngest first**. Each proposal is a paid arrangement: the bride's clan quotes its vanilla price for the match and your clan leader pays it as a gold dowry (like arranging a marriage in the barter screen) — dowries above the 'maximum dowry as % of clan funds' cap (default 10%, slider 5-25%) are rejected and the next-youngest candidate is tried. Marriages and rejections are reported in the message log (bright pink) and Bangerlord.log.
 
 ### Auto-answer event popups (off by default)
 Event popups (the choices that pause the game with 2-4 options) are answered without ever showing the window or pausing the game. Each answered event, the chosen option and its outcome are written to the message log in a distinct purple so you can see the smasher at work. Three presets:
@@ -72,6 +72,7 @@ If no option fits the preset, the least impactful option is chosen: harmful opti
 | AI marriage offers: same-culture brides only | OFF | Vanilla: AI clans may offer any bride for your clan's men |
 | AI marriage offers: brides of childbearing age only | OFF | Vanilla: AI clans may offer brides of any age |
 | Maximum bride age | 40 | Only used while 'brides of childbearing age only' is on |
+| Maximum dowry as % of clan funds | 10 | Cap on the dowry the automatic bride search may pay; only used while it is on |
 | Automatically look for brides | OFF | Vanilla: your clan's men stay unmarried unless AI clans send offers or you arrange weddings yourself |
 | Auto-answer event popups | OFF | Vanilla: event popups appear and pause the game until you pick an option |
 | Auto-answer preset | Bangerlord (priority list) | Preset used by the auto-answer option above |

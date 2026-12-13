@@ -200,14 +200,20 @@ internal static class AutoBrideSearchPatch
             // hero). Negative means they demand a gold dowry of that size.
             MarriageBarterable marriage = new MarriageBarterable(brideLeader, null, bride, groom);
             int price = Math.Max(0, -marriage.GetValueForFaction(brideClan));
-            if (price > payer.Gold)
+
+            // Cap the dowry at the configured percentage of the clan's funds
+            // (Clan.Gold is the clan leader's gold - the same pocket the dowry
+            // is paid from).
+            int dowryCap = Math.Max(0, Clan.PlayerClan.Gold * McmBridge.TryGetBrideMaxDowryPercent() / 100);
+            if (price > dowryCap)
             {
-                // Can't afford the dowry -> rejected, try the next bride.
+                // Dowry above the cap -> rejected, try the next bride.
                 if (McmBridge.TryGetVerboseDiagnostics())
                 {
                     ModLog.Info("[Bangerlord] Auto bride search: proposal for " + groom.Name + " to "
                         + bride.Name + " (clan " + brideClan.Name + ") was rejected: dowry "
-                        + price + " is more than the clan leader can afford (" + payer.Gold + ").");
+                        + price + " exceeds the maximum of " + dowryCap
+                        + " (" + McmBridge.TryGetBrideMaxDowryPercent() + "% of clan funds).");
                 }
 
                 return false;
