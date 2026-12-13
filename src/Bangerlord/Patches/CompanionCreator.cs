@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using Bangerlord.Diagnostics;
 using Bangerlord.Settings;
+using Helpers;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.CampaignBehaviors;
+using TaleWorlds.CampaignSystem.CharacterDevelopment;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
@@ -72,6 +74,18 @@ internal static class CompanionCreator
                 return;
             }
 
+            // Funds pre-check: the vanilla hiring price depends only on the
+            // template's equipment/level and the spawn town's prices, so it can
+            // be computed exactly before creating anything. The post-creation
+            // check below remains as a safety net if inputs drift.
+            int estimatedPrice = EstimateHiringPrice(template, settlement);
+            if (estimatedPrice > 0 && Hero.MainHero.Gold < estimatedPrice)
+            {
+                Notify("Companion creation cancelled: hiring price " + estimatedPrice + " denars exceeds your gold (" + Hero.MainHero.Gold + "). No companion was created.");
+                ModLog.Info("[Bangerlord] Companion creator: pre-check failed, hiring price " + estimatedPrice + " unaffordable (gold " + Hero.MainHero.Gold + ").");
+                return;
+            }
+
             Hero hero = HeroCreator.CreateSpecialHero(template, settlement, null, null, age);
             if (hero == null)
             {
@@ -131,6 +145,58 @@ internal static class CompanionCreator
         catch (Exception)
         {
         }
+    }
+
+    /// <summary>
+    /// Replicates DefaultCompanionHiringPriceCalculationModel.GetCompanionHiringPrice
+    /// from the template + spawn settlement, so affordability can be checked
+    /// before any hero is created: half the town price of the template's battle
+    /// and civilian equipment, plus level*10, with the same two perk factors
+    /// vanilla applies (Paid in Promise, Great Investor).
+    /// </summary>
+    private static int EstimateHiringPrice(CharacterObject template, Settlement settlement)
+    {
+        Town town = settlement?.Town;
+        if (town == null)
+        {
+            town = SettlementHelper.FindNearestTownToMobileParty(MobileParty.MainParty, MobileParty.NavigationType.All, null);
+        }
+        if (town == null)
+        {
+            return 0;
+        }
+
+        float itemPriceSum = 0f;
+        for (int i = 0; i < 12; i++)
+        {
+            EquipmentElement element = template.Equipment[i];
+            if (element.Item != null)
+            {
+                itemPriceSum += town.GetItemPrice(element, null, false);
+            }
+        }
+        for (int i = 0; i < 12; i++)
+        {
+            EquipmentElement element = template.FirstCivilianEquipment[i];
+            if (element.Item != null)
+            {
+                itemPriceSum += town.GetItemPrice(element, null, false);
+            }
+        }
+
+        ExplainedNumber price = new ExplainedNumber(itemPriceSum / 2f, false, null);
+        price.Add(template.Level * 10f, null);
+        if (Hero.MainHero.IsPartyLeader && Hero.MainHero.GetPerkValue(DefaultPerks.Steward.PaidInPromise))
+        {
+            price.AddFactor(DefaultPerks.Steward.PaidInPromise.PrimaryBonus, DefaultPerks.Steward.PaidInPromise.Name);
+        }
+        if (Hero.MainHero.PartyBelongedTo != null)
+        {
+            // BattleEnvironment value 2 is vanilla's "use party's current
+            // environment" sentinel in PerkHelper (see price model IL).
+            PerkHelper.AddPerkBonusForParty(DefaultPerks.Trade.GreatInvestor, MobileParty.MainParty, false, ref price, (BattleEnvironment)2);
+        }
+        return (int)price.ResultNumber;
     }
 
     private static CultureObject ResolveCulture(BangerlordSettings settings)
