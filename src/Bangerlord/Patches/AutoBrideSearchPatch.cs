@@ -112,6 +112,13 @@ internal static class AutoBrideSearchPatch
         int married = 0;
         foreach (Hero groom in grooms)
         {
+            // A proposal can marry the groom and then throw afterwards; never
+            // keep proposing for a groom who is no longer unmarried.
+            if (groom.Spouse != null || !groom.CanMarry())
+            {
+                continue;
+            }
+
             foreach (Hero bride in brides)
             {
                 if (!IsBrideAllowed(groom, bride))
@@ -205,8 +212,12 @@ internal static class AutoBrideSearchPatch
                 return true;
             }
 
-            ModLog.Info("[Bangerlord] Auto bride search: proposal for " + groom.Name + " to "
-                + bride.Name + " (clan " + brideClan.Name + ") was rejected.");
+            if (McmBridge.TryGetVerboseDiagnostics())
+            {
+                ModLog.Info("[Bangerlord] Auto bride search: proposal for " + groom.Name + " to "
+                    + bride.Name + " (clan " + brideClan.Name + ") was rejected.");
+            }
+
             return false;
         }
         catch (Exception e)

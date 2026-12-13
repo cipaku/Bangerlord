@@ -51,8 +51,12 @@ internal static class MarriageOfferRestrictionPatch
             {
                 Debug.Print("[Bangerlord] Marriage offer for " + currentOfferedPlayerClanHero.Name
                             + " blocked: bride is of a different culture");
-                ModLog.Info("[Bangerlord] Marriage offer for " + currentOfferedPlayerClanHero.Name
-                            + " blocked: bride is of a different culture");
+                if (McmBridge.TryGetVerboseDiagnostics())
+                {
+                    ModLog.Info("[Bangerlord] Marriage offer for " + currentOfferedPlayerClanHero.Name
+                                + " blocked: bride is of a different culture");
+                }
+
                 return false;
             }
             if (McmBridge.TryGetBrideAgeLimit()
@@ -60,8 +64,12 @@ internal static class MarriageOfferRestrictionPatch
             {
                 Debug.Print("[Bangerlord] Marriage offer for " + currentOfferedPlayerClanHero.Name
                             + " blocked: bride is outside the childbearing age limit");
-                ModLog.Info("[Bangerlord] Marriage offer for " + currentOfferedPlayerClanHero.Name
-                            + " blocked: bride is outside the childbearing age limit");
+                if (McmBridge.TryGetVerboseDiagnostics())
+                {
+                    ModLog.Info("[Bangerlord] Marriage offer for " + currentOfferedPlayerClanHero.Name
+                                + " blocked: bride is outside the childbearing age limit");
+                }
+
                 return false;
             }
             return true; // suitable bride -> vanilla offer
