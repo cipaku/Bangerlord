@@ -1,0 +1,14 @@
+<Tasks>
+    <GetItem>
+        <ItemId Value="PASTE_YOUR_ITEM_ID_HERE"/>
+    </GetItem>
+    <UpdateItem>
+        <ModuleFolder Value="D:\Steam\steamapps\common\Mount &amp; Blade II Bannerlord\Modules\Bangerlord"/>
+        <ChangeNotes Value="Updated mod files." />
+        <Tags>
+            <Tag Value="Utility" />
+            <Tag Value="Native" />
+            <Tag Value="Singleplayer" />
+        </Tags>
+    </UpdateItem>
+</Tasks>

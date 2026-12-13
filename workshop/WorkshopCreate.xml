@@ -1,0 +1,14 @@
+<Tasks>
+    <CreateItem/>
+    <UpdateItem>
+        <ModuleFolder Value="D:\Steam\steamapps\common\Mount &amp; Blade II Bannerlord\Modules\Bangerlord"/>
+        <ItemDescription Value="QoL mod for the War Sails DLC. Coastal embark (player fleet), prisoner-escape perks keep full strength at sea, player-clan parties form and lead armies, married couples of your clan (and your own marriage) can conceive while apart. ALT troop tools: ALT + Transfer All Troops in the post-battle aftermath or on your garrison's Manage Troops screen sends the troops to your clan's NPC parties instead of you; ALT + Dismiss sends dismissed troops to your clan parties instead of deleting them (locked troops and heroes are never touched). The Events Smasher auto-answers event popups without pausing the game, with Neutral, Bangerlord (priority list) and Bangertoad (worst outcomes) presets, and logs every answered event in purple. All features are opt-in in Mod Options, and the troop tools only activate while holding ALT. Not compatible with CoastalEmbark (it supersedes it). Requires the War Sails DLC. Source code: https://github.com/cipaku/Bangerlord"/>
+        <Tags>
+            <Tag Value="Utility" />
+            <Tag Value="Native" />
+            <Tag Value="Singleplayer" />
+        </Tags>
+        <Image Value="D:\Steam\steamapps\common\Mount &amp; Blade II Bannerlord\Modules\Bangerlord\steam_workshop_image.jpg"/>
+        <Visibility Value="Public"/>
+    </UpdateItem>
+</Tasks>
