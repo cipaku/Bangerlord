@@ -77,7 +77,7 @@ If no option fits the preset, the least impactful option is chosen: harmful opti
 | Maximum bride age | 40 | Only used while 'brides of childbearing age only' is on |
 | Maximum dowry as % of clan funds | 10 | Cap on the dowry the automatic bride search may pay; only used while it is on |
 | Automatically look for brides | OFF | Vanilla: your clan's men stay unmarried unless AI clans send offers or you arrange weddings yourself |
-| Companion creator enabled | OFF | The Create companion button does nothing |
+| Companion creator enabled | OFF | Pressing Create companion reports that the creator is off |
 | Companion gender / culture / role / age | Female / Player's culture / Party leader / 18 | Defaults used by the companion creator button |
 | Auto-answer event popups | OFF | Vanilla: event popups appear and pause the game until you pick an option |
 | Auto-answer preset | Bangerlord (priority list) | Preset used by the auto-answer option above |

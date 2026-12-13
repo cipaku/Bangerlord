@@ -45,6 +45,10 @@ internal static class CompanionCreator
             }
 
             Clan clan = Clan.PlayerClan;
+            if (clan == null || MobileParty.MainParty == null)
+            {
+                return;
+            }
             if (clan.Companions.Count >= clan.CompanionLimit)
             {
                 Notify("No free companion slots: freeing a companion first is required before creating another (" + clan.Companions.Count + "/" + clan.CompanionLimit + ").");
@@ -117,7 +121,7 @@ internal static class CompanionCreator
             AddHeroToPartyAction.Apply(hero, MobileParty.MainParty, true);
 
             string roleName = RoleName(roleIndex);
-            string line = "Created companion " + hero.Name + " (" + culture?.Name + ", " + roleName + ", age " + age + ")"
+            string line = "Created companion " + hero.Name + " (" + (hero.IsFemale ? "Female" : "Male") + ", " + hero.Culture?.Name + ", " + roleName + ", age " + hero.Age + ")"
                 + (price > 0 ? " - hiring price " + price + " denars paid." : " - joined your clan.");
             Notify(line);
             ModLog.Info("[Bangerlord] Companion creator: " + line);
