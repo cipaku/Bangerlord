@@ -1,6 +1,6 @@
 <Tasks>
     <GetItem>
-        <ItemId Value="PASTE_YOUR_ITEM_ID_HERE"/>
+        <ItemId Value="3855428488"/>
     </GetItem>
     <UpdateItem>
         <ModuleFolder Value="D:\Steam\steamapps\common\Mount &amp; Blade II Bannerlord\Modules\Bangerlord"/>
