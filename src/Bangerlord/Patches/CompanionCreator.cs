@@ -5,6 +5,7 @@ using Bangerlord.Diagnostics;
 using Bangerlord.Settings;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.CampaignBehaviors;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
@@ -79,15 +80,17 @@ internal static class CompanionCreator
             }
 
             hero.ChangeState(Hero.CharacterStates.Active);
+            AdjustEquipments(hero);
             EnterSettlementAction.ApplyForCharacterOnly(hero, settlement);
 
             int price = Campaign.Current.Models.CompanionHiringPriceCalculationModel.GetCompanionHiringPrice(hero);
             if (price > 0 && Hero.MainHero.Gold < price)
             {
-                // Created but not hired: stays as an unemployed wanderer in the
-                // settlement (vanilla-faithful), hireable in person later.
-                Notify("Created " + hero.Name + " in " + settlement.Name + ", but hiring needs " + price + " denars and you have " + Hero.MainHero.Gold + ". They remain in the settlement.");
-                ModLog.Info("[Bangerlord] Companion creator: created " + hero.Name + " in " + settlement.Name + " but hiring price " + price + " unaffordable (gold " + Hero.MainHero.Gold + ").");
+                // Not hired, not created: remove the just-spawned hero again so
+                // a failed creation leaves nothing behind.
+                DisableHeroAction.Apply(hero);
+                Notify("Companion creation cancelled: hiring price " + price + " denars exceeds your gold (" + Hero.MainHero.Gold + "). No companion was created.");
+                ModLog.Info("[Bangerlord] Companion creator: creation cancelled, hiring price " + price + " unaffordable (gold " + Hero.MainHero.Gold + ").");
                 return;
             }
 
@@ -111,6 +114,22 @@ internal static class CompanionCreator
             ModLog.Info("[Bangerlord] Companion creation error: " + e);
             try { Notify("Companion creation failed (see Bangerlord.log)."); }
             catch (Exception) { }
+        }
+    }
+
+    private static void AdjustEquipments(Hero hero)
+    {
+        // Vanilla spawns run the companion behavior's private equipment
+        // adjustment (random modifiers on battle + civilian gear) after
+        // creation; mirror it via reflection so gear matches vanilla.
+        try
+        {
+            CompanionsCampaignBehavior behavior = Campaign.Current?.GetCampaignBehavior<CompanionsCampaignBehavior>();
+            var method = HarmonyLib.AccessTools.Method(typeof(CompanionsCampaignBehavior), "AdjustEquipments");
+            method?.Invoke(behavior, new object[] { hero });
+        }
+        catch (Exception)
+        {
         }
     }
 
