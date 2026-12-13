@@ -172,6 +172,10 @@ internal static class CompanionCreator
                     RaiseSkill(hero, DefaultSkills.Leadership, primary);
                     RaiseSkill(hero, DefaultSkills.Tactics, primary * 3 / 4);
                     RaiseSkill(hero, DefaultSkills.Steward, primary * 3 / 5);
+                    // No surgeon assigned -> leader is the effective surgeon
+                    // (MobileParty.EffectiveSurgeon), so Medicine drives his
+                    // party's surgery chance and survival bonuses.
+                    RaiseSkill(hero, DefaultSkills.Medicine, primary * 3 / 5);
                     break;
                 case 1: // Trader
                     RaiseSkill(hero, DefaultSkills.Trade, primary);
