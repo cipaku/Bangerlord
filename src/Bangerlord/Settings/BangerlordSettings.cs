@@ -220,7 +220,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("AI marriage offers: same-culture brides only",
         Order = 0,
         RequireRestart = false,
-        HintText = "AI clans only send marriage offers for your clan's men when the offered bride is of the same culture as the clan member. Offers for your clan's women and your own marriage are unaffected. Disabled by default.")]
+        HintText = "AI clans only send marriage offers for your clan's men when the offered bride is of your character's culture, even if the clan member himself has a different culture. Offers for your clan's women and your own marriage are unaffected. Disabled by default.")]
     [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
     public bool BrideSameCulture
     {

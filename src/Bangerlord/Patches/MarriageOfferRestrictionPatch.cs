@@ -10,10 +10,10 @@ namespace Bangerlord.Patches;
 
 /// <summary>
 /// Filters AI-initiated marriage offers for the player clan's men with two
-/// independent rules: same-culture brides only, and brides of childbearing age
-/// (at least 18, at most a configurable maximum - vanilla has no upper limit).
-/// Offers for the player clan's women and the player's own marriage are
-/// unaffected.
+/// independent rules: brides of the player character's culture only, and brides
+/// of childbearing age (at least 18, at most a configurable maximum - vanilla
+/// has no upper limit). Offers for the player clan's women and the player's own
+/// marriage are unaffected.
 /// </summary>
 internal static class MarriageOfferRestrictionPatch
 {
@@ -47,7 +47,7 @@ internal static class MarriageOfferRestrictionPatch
                 return true;
             }
             Hero bride = currentOfferedOtherClanHero;
-            if (McmBridge.TryGetBrideSameCulture() && bride.Culture != currentOfferedPlayerClanHero.Culture)
+            if (McmBridge.TryGetBrideSameCulture() && bride.Culture != Hero.MainHero.Culture)
             {
                 Debug.Print("[Bangerlord] Marriage offer for " + currentOfferedPlayerClanHero.Name
                             + " blocked: bride is of a different culture");

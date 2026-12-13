@@ -34,7 +34,7 @@ Extends the same 20% daily away-chance to the player's own marriage. Only matter
 ### Marriage rules (off by default)
 AI clans send marriage offers for your clan's members on their own. Two independent rules, both opt-in, apply to offers for your clan's men:
 
-- **Same-culture brides only** — the offered bride must be of the same culture as the clan member.
+- **Same-culture brides only** — the offered bride must be of your character's culture, even if the clan member himself has a different culture.
 - **Brides of childbearing age only** — the offered bride must be at least 18 and at most the configurable maximum bride age (default 40, vanilla has no upper limit and happily offers women past childbearing age).
 
 Blocked offers never appear; the next day another clan or member can roll again. Offers for your clan's women (who leave the clan on marriage anyway) and your own marriage are unaffected. Blocked offers are logged to Bangerlord.log.
