@@ -1,3 +1,4 @@
+using System;
 using MCM.Abstractions.Attributes;
 using MCM.Abstractions.Attributes.v2;
 using MCM.Abstractions.Base.Global;
@@ -7,6 +8,11 @@ namespace Bangerlord.Settings;
 
 public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSettings>
 {
+    public BangerlordSettings()
+    {
+        CreateCompanionNow = Bangerlord.Patches.CompanionCreator.CreateFromSettings;
+    }
+
     public override string Id => "Bangerlord_v1";
     public override string DisplayName => "Bangerlord";
     public override string FolderName => "Bangerlord";
@@ -28,6 +34,18 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     private bool _coastalEmbark = true;
     private bool _perksWorkAtSea = true;
     private bool _autoAnswerEvents = false;
+    private bool _companionCreatorEnabled = false;
+    private int _companionAge = 18;
+    private Dropdown<string> _companionGender = new Dropdown<string>(new[] { "Female", "Male" }, 0);
+    private Dropdown<string> _companionCulture = new Dropdown<string>(new[]
+    {
+        "Player's culture", "Battania", "Sturgia", "Nord", "Khuzait", "Empire", "Vlandia", "Aserai"
+    }, 0);
+    private Dropdown<string> _companionRole = new Dropdown<string>(new[]
+    {
+        "Party leader", "Trader", "Governor", "Melee troop captain", "Ranged troop captain", "Cavalry troop captain"
+    }, 0);
+    private Action _createCompanionNow;
     private int _goldPriorityThreshold = 50000;
     private Dropdown<string> _autoAnswerPreset = new Dropdown<string>(new[]
     {
@@ -319,7 +337,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 0,
         RequireRestart = false,
         HintText = "When enabled, writes detailed party-screen diagnostics to Documents\\Mount and Blade II Bannerlord\\Bangerlord.log. Leave off unless troubleshooting.")]
-    [SettingPropertyGroup("Diagnostics", GroupOrder = 6)]
+    [SettingPropertyGroup("Diagnostics", GroupOrder = 7)]
     public bool VerboseDiagnostics
     {
         get => _verboseDiagnostics;
@@ -367,5 +385,109 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
                 OnPropertyChanged();
             }
         }
+    }
+
+    [SettingPropertyBool("Companion creator enabled",
+        Order = 0,
+        RequireRestart = false,
+        HintText = "Master switch for the companion creator below. When on, the Create button spawns a companion from a vanilla wanderer template and hires them straight into your clan (vanilla hiring price), if a companion slot is free. Disabled by default.")]
+    [SettingPropertyGroup("Companion Creator", GroupOrder = 6)]
+    public bool CompanionCreatorEnabled
+    {
+        get => _companionCreatorEnabled;
+        set
+        {
+            if (_companionCreatorEnabled != value)
+            {
+                _companionCreatorEnabled = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyDropdown("Gender",
+        Order = 1,
+        RequireRestart = false,
+        HintText = "Gender of the created companion. Female by default.")]
+    [SettingPropertyGroup("Companion Creator", GroupOrder = 6)]
+    public Dropdown<string> CompanionGender
+    {
+        get => _companionGender;
+        set
+        {
+            if (value != null && !ReferenceEquals(value, _companionGender))
+            {
+                _companionGender = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyDropdown("Culture",
+        Order = 2,
+        RequireRestart = false,
+        HintText = "Culture of the created companion. 'Player's culture' (default) uses your character's culture at creation time.")]
+    [SettingPropertyGroup("Companion Creator", GroupOrder = 6)]
+    public Dropdown<string> CompanionCulture
+    {
+        get => _companionCulture;
+        set
+        {
+            if (value != null && !ReferenceEquals(value, _companionCulture))
+            {
+                _companionCulture = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyDropdown("Template role",
+        Order = 3,
+        RequireRestart = false,
+        HintText = "Role template used to pick the wanderer template by its strongest relevant skills. Party leader by default.")]
+    [SettingPropertyGroup("Companion Creator", GroupOrder = 6)]
+    public Dropdown<string> CompanionRole
+    {
+        get => _companionRole;
+        set
+        {
+            if (value != null && !ReferenceEquals(value, _companionRole))
+            {
+                _companionRole = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyInteger("Age",
+        18,
+        40,
+        "0",
+        Order = 4,
+        RequireRestart = false,
+        HintText = "Age of the created companion. 18 (the minimum adult age) by default. Skills come from the template and do not scale with age, matching vanilla spawns.")]
+    [SettingPropertyGroup("Companion Creator", GroupOrder = 6)]
+    public int CompanionAge
+    {
+        get => _companionAge;
+        set
+        {
+            if (_companionAge != value)
+            {
+                _companionAge = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyButton("Create companion",
+        Order = 5,
+        RequireRestart = false,
+        HintText = "Creates a companion with the settings above and hires them into your clan at the vanilla hiring price, joining your party. Fails with a message if no companion slot is free.")]
+    [SettingPropertyGroup("Companion Creator", GroupOrder = 6)]
+    public Action CreateCompanionNow
+    {
+        get => _createCompanionNow;
+        set => _createCompanionNow = value;
     }
 }

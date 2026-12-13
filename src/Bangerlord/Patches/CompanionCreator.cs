@@ -1,0 +1,212 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Bangerlord.Diagnostics;
+using Bangerlord.Settings;
+using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Settlements;
+using TaleWorlds.Core;
+using TaleWorlds.Library;
+using TaleWorlds.ObjectSystem;
+
+namespace Bangerlord.Patches;
+
+/// <summary>
+/// Creates a companion from a vanilla wanderer template and hires them into
+/// the player clan in one step (mirrors the vanilla tavern hire sequence:
+/// spawn in a settlement, pay the vanilla hiring price, join the clan,
+/// join the main party). Configured from the MCM "Companion Creator" group.
+/// </summary>
+internal static class CompanionCreator
+{
+    private static readonly Color MessageColor = Color.ConvertStringToColor("#7DF9FFFF");
+
+    private static readonly string[] CultureIds = { "battania", "sturgia", "nord", "khuzait", "empire", "vlandia", "aserai" };
+
+    public static void CreateFromSettings()
+    {
+        try
+        {
+            BangerlordSettings settings = BangerlordSettings.Instance;
+            if (settings == null || Campaign.Current == null || Hero.MainHero == null)
+            {
+                return;
+            }
+
+            if (!settings.CompanionCreatorEnabled)
+            {
+                Notify("Companion creator is off in the mod options (Companion Creator group).");
+                return;
+            }
+
+            Clan clan = Clan.PlayerClan;
+            if (clan.Companions.Count >= clan.CompanionLimit)
+            {
+                Notify("No free companion slots: freeing a companion first is required before creating another (" + clan.Companions.Count + "/" + clan.CompanionLimit + ").");
+                return;
+            }
+
+            bool female = settings.CompanionGender.SelectedIndex <= 0;
+            CultureObject culture = ResolveCulture(settings);
+            int roleIndex = settings.CompanionRole.SelectedIndex;
+            int age = settings.CompanionAge;
+
+            CharacterObject template = PickTemplate(culture, female, roleIndex);
+            if (template == null)
+            {
+                Notify("Companion creation failed: no suitable wanderer template found.");
+                ModLog.Info("[Bangerlord] Companion creator: no template found (culture=" + culture?.StringId + ", female=" + female + ", role=" + roleIndex + ").");
+                return;
+            }
+
+            Settlement settlement = Hero.MainHero.CurrentSettlement
+                ?? MobileParty.MainParty?.CurrentSettlement
+                ?? PickTown(culture)
+                ?? PickTown(null);
+            if (settlement == null)
+            {
+                Notify("Companion creation failed: no settlement available to spawn in.");
+                return;
+            }
+
+            Hero hero = HeroCreator.CreateSpecialHero(template, settlement, null, null, age);
+            if (hero == null)
+            {
+                Notify("Companion creation failed.");
+                return;
+            }
+
+            hero.ChangeState(Hero.CharacterStates.Active);
+            EnterSettlementAction.ApplyForCharacterOnly(hero, settlement);
+
+            int price = Campaign.Current.Models.CompanionHiringPriceCalculationModel.GetCompanionHiringPrice(hero);
+            if (price > 0 && Hero.MainHero.Gold < price)
+            {
+                // Created but not hired: stays as an unemployed wanderer in the
+                // settlement (vanilla-faithful), hireable in person later.
+                Notify("Created " + hero.Name + " in " + settlement.Name + ", but hiring needs " + price + " denars and you have " + Hero.MainHero.Gold + ". They remain in the settlement.");
+                ModLog.Info("[Bangerlord] Companion creator: created " + hero.Name + " in " + settlement.Name + " but hiring price " + price + " unaffordable (gold " + Hero.MainHero.Gold + ").");
+                return;
+            }
+
+            if (price > 0)
+            {
+                GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, hero, price);
+            }
+
+            AddCompanionAction.Apply(clan, hero);
+            AddHeroToPartyAction.Apply(hero, MobileParty.MainParty, true);
+
+            string roleName = RoleName(roleIndex);
+            string line = "Created companion " + hero.Name + " (" + culture?.Name + ", " + roleName + ", age " + age + ")"
+                + (price > 0 ? " - hiring price " + price + " denars paid." : " - joined your clan.");
+            Notify(line);
+            ModLog.Info("[Bangerlord] Companion creator: " + line);
+        }
+        catch (Exception e)
+        {
+            Debug.Print("[Bangerlord] Companion creation error: " + e);
+            ModLog.Info("[Bangerlord] Companion creation error: " + e);
+            try { Notify("Companion creation failed (see Bangerlord.log)."); }
+            catch (Exception) { }
+        }
+    }
+
+    private static CultureObject ResolveCulture(BangerlordSettings settings)
+    {
+        int idx = settings.CompanionCulture.SelectedIndex;
+        if (idx <= 0)
+        {
+            return Hero.MainHero.Culture;
+        }
+        string id = CultureIds[Math.Min(idx - 1, CultureIds.Length - 1)];
+        return MBObjectManager.Instance.GetObjectTypeList<CultureObject>().FirstOrDefault(c => c.StringId == id)
+            ?? Hero.MainHero.Culture;
+    }
+
+    private static CharacterObject PickTemplate(CultureObject culture, bool female, int roleIndex)
+    {
+        List<CharacterObject> pool = MBObjectManager.Instance.GetObjectTypeList<CharacterObject>()
+            .Where(t => t.IsTemplate && t.Occupation == Occupation.Wanderer)
+            .ToList();
+        if (pool.Count == 0)
+        {
+            return null;
+        }
+
+        List<CharacterObject> candidates = pool.Where(t => t.Culture == culture && t.IsFemale == female).ToList();
+        if (candidates.Count == 0)
+        {
+            candidates = pool.Where(t => t.Culture == culture).ToList();
+        }
+        if (candidates.Count == 0)
+        {
+            candidates = pool.Where(t => t.IsFemale == female).ToList();
+        }
+        if (candidates.Count == 0)
+        {
+            candidates = pool;
+        }
+
+        int best = candidates.Max(t => RoleScore(t, roleIndex));
+        List<CharacterObject> top = candidates.Where(t => RoleScore(t, roleIndex) == best).ToList();
+        return top[MBRandom.RandomInt(top.Count)];
+    }
+
+    private static int RoleScore(CharacterObject template, int roleIndex)
+    {
+        switch (roleIndex)
+        {
+            case 1: // Trader
+                return template.GetSkillValue(DefaultSkills.Trade) + template.GetSkillValue(DefaultSkills.Roguery) / 2;
+            case 2: // Governor
+                return template.GetSkillValue(DefaultSkills.Steward) + template.GetSkillValue(DefaultSkills.Leadership) / 2 + template.GetSkillValue(DefaultSkills.Trade) / 2;
+            case 3: // Melee troop captain
+                return Math.Max(template.GetSkillValue(DefaultSkills.OneHanded),
+                    Math.Max(template.GetSkillValue(DefaultSkills.TwoHanded), template.GetSkillValue(DefaultSkills.Polearm)))
+                    + template.GetSkillValue(DefaultSkills.Athletics) / 2;
+            case 4: // Ranged troop captain
+                return Math.Max(template.GetSkillValue(DefaultSkills.Bow),
+                    Math.Max(template.GetSkillValue(DefaultSkills.Crossbow), template.GetSkillValue(DefaultSkills.Throwing)));
+            case 5: // Cavalry troop captain
+                return template.GetSkillValue(DefaultSkills.Riding)
+                    + Math.Max(template.GetSkillValue(DefaultSkills.OneHanded), template.GetSkillValue(DefaultSkills.Polearm)) / 2;
+            default: // Party leader
+                return Math.Max(template.GetSkillValue(DefaultSkills.Leadership), template.GetSkillValue(DefaultSkills.Tactics))
+                    + template.GetSkillValue(DefaultSkills.Steward) / 2;
+        }
+    }
+
+    private static string RoleName(int roleIndex)
+    {
+        switch (roleIndex)
+        {
+            case 1: return "Trader";
+            case 2: return "Governor";
+            case 3: return "Melee troop captain";
+            case 4: return "Ranged troop captain";
+            case 5: return "Cavalry troop captain";
+            default: return "Party leader";
+        }
+    }
+
+    private static Settlement PickTown(CultureObject culture)
+    {
+        List<Settlement> towns = TaleWorlds.CampaignSystem.Settlements.Town.AllTowns
+            .Select(t => t.Settlement)
+            .Where(s => s != null && (culture == null || s.Culture == culture))
+            .ToList();
+        if (towns.Count == 0)
+        {
+            return null;
+        }
+        return towns[MBRandom.RandomInt(towns.Count)];
+    }
+
+    private static void Notify(string text)
+    {
+        InformationManager.DisplayMessage(new InformationMessage(text, MessageColor));
+    }
+}
