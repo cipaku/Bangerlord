@@ -58,7 +58,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 1,
         RequireRestart = false,
         HintText = "At sea, the prisoner perks (Mounted Patrols, Keen Sight, Ransom Broker) work only for your party; other parties keep vanilla sea behavior. On land vanilla applies them to everyone anyway. Disabled by default.")]
-    [SettingPropertyGroup("Perks", GroupOrder = 1)]
+    [SettingPropertyGroup("Perks", GroupOrder = 2)]
     public bool PerksPlayerOnly
     {
         get => _perksPlayerOnly;
@@ -76,7 +76,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 0,
         RequireRestart = false,
         HintText = "Lets you embark like NPC parties: own a ship, ride to a coast, click the water. Enabled by default.")]
-    [SettingPropertyGroup("Sea travel", GroupOrder = 0)]
+    [SettingPropertyGroup("Sea travel", GroupOrder = 1)]
     public bool CoastalEmbark
     {
         get => _coastalEmbark;
@@ -94,7 +94,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 0,
         RequireRestart = false,
         HintText = "Mounted Patrols, Keen Sight and Ransom Broker keep full strength at sea instead of being disabled or halved. Enabled by default.")]
-    [SettingPropertyGroup("Perks", GroupOrder = 1)]
+    [SettingPropertyGroup("Perks", GroupOrder = 2)]
     public bool PerksWorkAtSea
     {
         get => _perksWorkAtSea;
@@ -112,7 +112,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 0,
         RequireRestart = false,
         HintText = "Your relatives' and companions' parties form and lead armies like AI lords, spending your clan's influence. Your own party is never drafted. Disabled by default.")]
-    [SettingPropertyGroup("Clan", GroupOrder = 2)]
+    [SettingPropertyGroup("Clan", GroupOrder = 3)]
     public bool ClanPartiesFormArmies
     {
         get => _clanPartiesFormArmies;
@@ -130,7 +130,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 0,
         RequireRestart = false,
         HintText = "Hold Alt while pressing Transfer All Troops in the post-battle Aftermath screen: taken troops go to your clan's NPC parties instead of you. Busy parties (fighting, sieging, raiding) are skipped, nearest is filled first, leftovers stay with you. Disabled by default.")]
-    [SettingPropertyGroup("Troops", GroupOrder = 4)]
+    [SettingPropertyGroup("Troops", GroupOrder = 5)]
     public bool ClanTroopRouting
     {
         get => _clanTroopRouting;
@@ -148,7 +148,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 1,
         RequireRestart = false,
         HintText = "Hold Alt while pressing Transfer All Troops on your garrison's Manage Troops screen: garrison troops go to your clan's NPC parties — instant evacuation. Militia stay behind, garrison prisoners are not moved. Disabled by default.")]
-    [SettingPropertyGroup("Troops", GroupOrder = 4)]
+    [SettingPropertyGroup("Troops", GroupOrder = 5)]
     public bool GarrisonTroopRouting
     {
         get => _garrisonTroopRouting;
@@ -166,7 +166,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 2,
         RequireRestart = false,
         HintText = "Hold Alt while pressing Dismiss All Troops on your party screen: dismissed troops go to your clan's NPC parties instead of being deleted. Locked troops and heroes are never touched. Without Alt, vanilla dismissal. Disabled by default.")]
-    [SettingPropertyGroup("Troops", GroupOrder = 4)]
+    [SettingPropertyGroup("Troops", GroupOrder = 5)]
     public bool DismissTroopRouting
     {
         get => _dismissTroopRouting;
@@ -184,7 +184,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 0,
         RequireRestart = false,
         HintText = "Answers event popups (the choices that pause the game) without showing them, then writes the event, choice and outcome to the message log in purple. If no option fits the preset, the least impactful option is picked. Disabled by default.")]
-    [SettingPropertyGroup("Events Smasher and Auto Trait Farmer", GroupOrder = 5)]
+    [SettingPropertyGroup("Events Smasher and Auto Trait Farmer", GroupOrder = 6)]
     public bool AutoAnswerEvents
     {
         get => _autoAnswerEvents;
@@ -202,7 +202,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 1,
         RequireRestart = false,
         HintText = "Neutral (least impact): always picks a 'Nothing happens' option if the event has one, otherwise the least impactful option (harmful options avoided). Bangerlord: prefers gold (while below the gold threshold), then renown, influence, relations, positive traits until maxed, troops joining, prisoners, nothing. Bangertoad: prefers negative trait changes, then the most harmful option available, then nothing.")]
-    [SettingPropertyGroup("Events Smasher and Auto Trait Farmer", GroupOrder = 5)]
+    [SettingPropertyGroup("Events Smasher and Auto Trait Farmer", GroupOrder = 6)]
     public Dropdown<string> AutoAnswerPreset
     {
         get => _autoAnswerPreset;
@@ -223,7 +223,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 2,
         RequireRestart = false,
         HintText = "Bangerlord preset prefers gold-earning options only while your gold is below this amount.")]
-    [SettingPropertyGroup("Events Smasher and Auto Trait Farmer", GroupOrder = 5)]
+    [SettingPropertyGroup("Events Smasher and Auto Trait Farmer", GroupOrder = 6)]
     public int GoldPriorityThreshold
     {
         get => _goldPriorityThreshold;
@@ -241,7 +241,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 0,
         RequireRestart = false,
         HintText = "AI clans only send marriage offers for your clan's men when the offered bride is of your character's culture, even if the clan member himself has a different culture. Offers for your clan's women and your own marriage are unaffected. Disabled by default.")]
-    [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
+    [SettingPropertyGroup("Marriage rules", GroupOrder = 4)]
     public bool BrideSameCulture
     {
         get => _brideSameCulture;
@@ -259,7 +259,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 1,
         RequireRestart = false,
         HintText = "AI clans only send marriage offers for your clan's men when the offered bride is at least 18 and at most the maximum bride age set below. Vanilla has no upper limit and happily offers women past childbearing age. Disabled by default.")]
-    [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
+    [SettingPropertyGroup("Marriage rules", GroupOrder = 4)]
     public bool BrideAgeLimit
     {
         get => _brideAgeLimit;
@@ -280,7 +280,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 2,
         RequireRestart = false,
         HintText = "Maximum age of the bride for AI marriage offers while 'brides of childbearing age only' is enabled. Vanilla's childbearing window ends at 45.")]
-    [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
+    [SettingPropertyGroup("Marriage rules", GroupOrder = 4)]
     public int BrideMaxAge
     {
         get => _brideMaxAge;
@@ -298,7 +298,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 5,
         RequireRestart = false,
         HintText = "Once per year, on the first day, every unmarried male NPC of your clan searches for a bride: candidates pass vanilla suitability plus the active bride rules above and are tried youngest first. The bride's clan quotes its price for the match and your clan leader pays it as a gold dowry (like arranging a marriage in the barter screen); dowries above the maximum dowry percentage below are rejected and the next-youngest candidate is tried. Disabled by default.")]
-    [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
+    [SettingPropertyGroup("Marriage rules", GroupOrder = 4)]
     public bool AutoBrideSearch
     {
         get => _autoBrideSearch;
@@ -319,7 +319,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 6,
         RequireRestart = false,
         HintText = "While the automatic bride search is on, the dowry paid for a bride cannot exceed this percentage of your clan funds (your clan leader's gold). A bride whose price is higher is rejected and the next-youngest candidate is tried.")]
-    [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
+    [SettingPropertyGroup("Marriage rules", GroupOrder = 4)]
     public int BrideMaxDowryPercent
     {
         get => _brideMaxDowryPercent;
@@ -355,7 +355,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 3,
         RequireRestart = false,
         HintText = "Gives your clan's married women the same 20% daily chance AI-clan wives have to conceive without meeting their husband. Disabled by default.")]
-    [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
+    [SettingPropertyGroup("Marriage rules", GroupOrder = 4)]
     public bool ClanPregnancyApart
     {
         get => _clanPregnancyApart;
@@ -373,7 +373,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 4,
         RequireRestart = false,
         HintText = "Same away-chance for your own marriage. Only matters for a female character — a male character's wife is already covered by the option above. Disabled by default.")]
-    [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
+    [SettingPropertyGroup("Marriage rules", GroupOrder = 4)]
     public bool MainHeroPregnancyApart
     {
         get => _mainHeroPregnancyApart;
@@ -391,7 +391,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 0,
         RequireRestart = false,
         HintText = "Master switch for the companion creator below. When on, the Create button spawns a companion from a vanilla wanderer template and hires them straight into your clan (vanilla hiring price), if a companion slot is free. Disabled by default.")]
-    [SettingPropertyGroup("Companion Creator", GroupOrder = 6)]
+    [SettingPropertyGroup("Companion Creator", GroupOrder = 0)]
     public bool CompanionCreatorEnabled
     {
         get => _companionCreatorEnabled;
@@ -409,7 +409,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 1,
         RequireRestart = false,
         HintText = "Gender of the created companion. Female by default.")]
-    [SettingPropertyGroup("Companion Creator", GroupOrder = 6)]
+    [SettingPropertyGroup("Companion Creator", GroupOrder = 0)]
     public Dropdown<string> CompanionGender
     {
         get => _companionGender;
@@ -427,7 +427,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 2,
         RequireRestart = false,
         HintText = "Culture of the created companion. 'Player's culture' (default) uses your character's culture at creation time.")]
-    [SettingPropertyGroup("Companion Creator", GroupOrder = 6)]
+    [SettingPropertyGroup("Companion Creator", GroupOrder = 0)]
     public Dropdown<string> CompanionCulture
     {
         get => _companionCulture;
@@ -445,7 +445,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 3,
         RequireRestart = false,
         HintText = "Role template used to pick the wanderer template by its strongest relevant skills. Party leader by default.")]
-    [SettingPropertyGroup("Companion Creator", GroupOrder = 6)]
+    [SettingPropertyGroup("Companion Creator", GroupOrder = 0)]
     public Dropdown<string> CompanionRole
     {
         get => _companionRole;
@@ -466,7 +466,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 4,
         RequireRestart = false,
         HintText = "Age of the created companion. 18 (the minimum adult age) by default. Skills come from the template and do not scale with age, matching vanilla spawns.")]
-    [SettingPropertyGroup("Companion Creator", GroupOrder = 6)]
+    [SettingPropertyGroup("Companion Creator", GroupOrder = 0)]
     public int CompanionAge
     {
         get => _companionAge;
@@ -483,8 +483,9 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyButton("Create companion",
         Order = 5,
         RequireRestart = false,
+        Content = "Create",
         HintText = "Creates a companion with the settings above and hires them into your clan at the vanilla hiring price, joining your party. Fails with a message if no companion slot is free.")]
-    [SettingPropertyGroup("Companion Creator", GroupOrder = 6)]
+    [SettingPropertyGroup("Companion Creator", GroupOrder = 0)]
     public Action CreateCompanionNow
     {
         get => _createCompanionNow;

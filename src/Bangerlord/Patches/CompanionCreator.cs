@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Bangerlord.Diagnostics;
 using Bangerlord.Settings;
+using HarmonyLib;
 using Helpers;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
@@ -96,6 +97,19 @@ internal static class CompanionCreator
             {
                 Notify("Companion creation failed.");
                 return;
+            }
+
+            // CreateSpecialHero discards the requested age for Wanderer
+            // templates (vanilla replaces it with template.Age + Random(5)).
+            // Age derives solely from BirthDay, so set it directly to honor
+            // the slider. (Ignored when life/death cycle is disabled in
+            // campaign options, where Age returns the template's default age.)
+            try
+            {
+                AccessTools.Field(typeof(Hero), "_birthDay")?.SetValue(hero, HeroHelper.GetRandomBirthDayForAge(age));
+            }
+            catch (Exception)
+            {
             }
 
             hero.ChangeState(Hero.CharacterStates.Active);
