@@ -278,7 +278,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Automatically look for brides",
         Order = 5,
         RequireRestart = false,
-        HintText = "Once per year, on the first day, every unmarried male NPC of your clan searches for a bride: candidates pass vanilla suitability plus the active bride rules above and are tried youngest first. Proposals are real vanilla barter deals - the bride's clan gets a gold dowry from your clan leader, and the deal only goes through if both sides come out even; otherwise the next-youngest candidate is tried. Disabled by default.")]
+        HintText = "Once per year, on the first day, every unmarried male NPC of your clan searches for a bride: candidates pass vanilla suitability plus the active bride rules above and are tried youngest first. The bride's clan quotes its price for the match and your clan leader pays it as a gold dowry (like arranging a marriage in the barter screen); if the dowry is unaffordable the next-youngest candidate is tried. Disabled by default.")]
     [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
     public bool AutoBrideSearch
     {

@@ -4,7 +4,7 @@ using Bangerlord.Diagnostics;
 using Bangerlord.Settings;
 using HarmonyLib;
 using TaleWorlds.CampaignSystem;
-using TaleWorlds.CampaignSystem.BarterSystem;
+using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.BarterSystem.Barterables;
 using TaleWorlds.Library;
 
@@ -14,11 +14,11 @@ namespace Bangerlord.Patches;
 /// Once per in-game year (first daily clan tick of a new year) every unmarried
 /// male NPC of the player clan looks for a bride: candidates pass vanilla
 /// marriage suitability plus the active MCM bride rules (player culture,
-/// childbearing age limit), are tried youngest first, and receive a vanilla
-/// AI-style barter proposal. The proposal is a real vanilla barter deal: the
-/// bride's side gets a gold dowry to cover their asking price, and the deal
-/// only goes through if BOTH sides come out even - otherwise the proposal is
-/// "rejected" (nothing happens) and the next-youngest candidate is tried.
+/// childbearing age limit), and are tried youngest first. Each proposal is a
+/// paid arrangement: the bride's clan quotes its vanilla price for the match
+/// (deterministic per hero) and the player clan's leader pays it as a gold
+/// dowry; if the dowry is unaffordable the proposal is "rejected" and the
+/// next-youngest candidate is tried.
 /// </summary>
 internal static class AutoBrideSearchPatch
 {
@@ -177,11 +177,11 @@ internal static class AutoBrideSearchPatch
     }
 
     /// <summary>
-    /// Sends a vanilla-style AI barter proposal for this couple: the marriage
-    /// itself plus a gold dowry pool from the player clan's leader. Vanilla's
-    /// AI barter logic balances the deal (adds dowry to cover the bride's
-    /// side's asking price) and applies it only when both sides value it at
-    /// zero or more; otherwise nothing happens and we report "rejected".
+    /// Player-clan proposal semantics (mirrors the vanilla barter screen, where
+    /// only the RECEIVING side must find the deal acceptable): the bride's clan
+    /// quotes its vanilla price for the marriage and the player clan's leader
+    /// pays it as a dowry. If the price is unaffordable the proposal is
+    /// "rejected" and the search moves to the next-youngest candidate.
     /// </summary>
     private static bool ProposeMarriage(Hero groom, Hero bride, Hero payer, out int dowry)
     {
@@ -190,35 +190,42 @@ internal static class AutoBrideSearchPatch
         {
             Clan brideClan = bride.Clan;
             Hero brideLeader = brideClan?.Leader;
-            if (brideLeader == null || payer == null || payer.Gold <= 0)
+            if (brideLeader == null || payer == null)
             {
                 return false;
             }
 
+            // Vanilla's own valuation of the match for the bride's clan
+            // (MarriageBarterable.GetUnitValueForFaction, deterministic per
+            // hero). Negative means they demand a gold dowry of that size.
             MarriageBarterable marriage = new MarriageBarterable(brideLeader, null, bride, groom);
-            GoldBarterable gold = new GoldBarterable(payer, brideLeader, null, null, payer.Gold);
-
-            BarterData data = new BarterData(payer, brideLeader, null, null, null, 0, isAiBarter: true);
-            data.AddBarterGroup(new DefaultsBarterGroup());
-            marriage.SetIsOffered(true);
-            data.AddBarterable<DefaultsBarterGroup>(marriage, isContextDependent: true);
-            data.AddBarterable<DefaultsBarterGroup>(gold, isContextDependent: true);
-
-            Campaign.Current.BarterManager.ExecuteAIBarter(data, groom.Clan, brideClan, payer, brideLeader);
-
-            if (groom.Spouse == bride && bride.Spouse == groom)
+            int price = Math.Max(0, -marriage.GetValueForFaction(brideClan));
+            if (price > payer.Gold)
             {
-                dowry = gold.CurrentAmount;
-                return true;
+                // Can't afford the dowry -> rejected, try the next bride.
+                if (McmBridge.TryGetVerboseDiagnostics())
+                {
+                    ModLog.Info("[Bangerlord] Auto bride search: proposal for " + groom.Name + " to "
+                        + bride.Name + " (clan " + brideClan.Name + ") was rejected: dowry "
+                        + price + " is more than the clan leader can afford (" + payer.Gold + ").");
+                }
+
+                return false;
             }
 
-            if (McmBridge.TryGetVerboseDiagnostics())
+            MarriageAction.Apply(bride, groom, true);
+            if (groom.Spouse != bride || bride.Spouse != groom)
             {
-                ModLog.Info("[Bangerlord] Auto bride search: proposal for " + groom.Name + " to "
-                    + bride.Name + " (clan " + brideClan.Name + ") was rejected.");
+                return false;
             }
 
-            return false;
+            if (price > 0)
+            {
+                GiveGoldAction.ApplyBetweenCharacters(payer, brideLeader, price);
+            }
+
+            dowry = price;
+            return true;
         }
         catch (Exception e)
         {
