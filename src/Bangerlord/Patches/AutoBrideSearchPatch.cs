@@ -148,11 +148,15 @@ internal static class AutoBrideSearchPatch
                     continue;
                 }
 
+                // Capture before proposing: marriage moves the bride into the
+                // groom's clan, so bride.Clan afterwards is the player's clan.
+                string brideOriginClanName = bride.Clan?.Name?.ToString() ?? "unknown";
+
                 if (ProposeMarriage(groom, bride, payer, out int dowry))
                 {
                     married++;
                     string line = "Auto bride search: " + groom.Name + " of your clan married "
-                        + bride.Name + " of clan " + bride.Clan.Name
+                        + bride.Name + " of clan " + brideOriginClanName
                         + " (youngest suitable bride; dowry paid: " + dowry + " denars).";
                     InformationManager.DisplayMessage(new InformationMessage(line, MessageColor));
                     ModLog.Info("[Bangerlord] " + line);
