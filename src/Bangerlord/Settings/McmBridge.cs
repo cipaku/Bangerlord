@@ -148,15 +148,39 @@ internal static class McmBridge
         }
     }
 
-    public static bool TryGetSameCultureBrides()
+    public static bool TryGetBrideSameCulture()
     {
         try
         {
-            return McmSettingReader.SameCultureBrides;
+            return McmSettingReader.BrideSameCulture;
         }
         catch (Exception)
         {
             return false;
+        }
+    }
+
+    public static bool TryGetBrideAgeLimit()
+    {
+        try
+        {
+            return McmSettingReader.BrideAgeLimit;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    public static int TryGetBrideMaxAge()
+    {
+        try
+        {
+            return McmSettingReader.BrideMaxAge;
+        }
+        catch (Exception)
+        {
+            return 40;
         }
     }
 
@@ -195,7 +219,11 @@ internal static class McmSettingReader
 
     public static bool MainHeroPregnancyApart => BangerlordSettings.Instance?.MainHeroPregnancyApart ?? false;
 
-    public static bool SameCultureBrides => BangerlordSettings.Instance?.SameCultureBrides ?? false;
+    public static bool BrideSameCulture => BangerlordSettings.Instance?.BrideSameCulture ?? false;
+
+    public static bool BrideAgeLimit => BangerlordSettings.Instance?.BrideAgeLimit ?? false;
+
+    public static int BrideMaxAge => BangerlordSettings.Instance?.BrideMaxAge ?? 40;
 
     public static bool AutoAnswerEvents => BangerlordSettings.Instance?.AutoAnswerEvents ?? false;
 

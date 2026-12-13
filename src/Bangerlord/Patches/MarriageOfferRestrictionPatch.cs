@@ -10,16 +10,15 @@ using TaleWorlds.Library;
 namespace Bangerlord.Patches;
 
 /// <summary>
-/// Filters AI-initiated marriage offers for the player clan's men: when enabled,
-/// an offer is only let through if the offered bride is of the same culture as
-/// the clan member and of childbearing age (18-45, vanilla's pregnancy window).
+/// Filters AI-initiated marriage offers for the player clan's men with two
+/// independent rules: same-culture brides only, and brides of childbearing age
+/// (at least 18, at most a configurable maximum - vanilla has no upper limit).
 /// Offers for the player clan's women and the player's own marriage are
 /// unaffected.
 /// </summary>
 internal static class MarriageOfferRestrictionPatch
 {
     private const float MinChildbearingAge = 18f;
-    private const float MaxChildbearingAge = 45f;
 
     public static void Apply(Harmony harmony)
     {
@@ -33,7 +32,7 @@ internal static class MarriageOfferRestrictionPatch
     {
         try
         {
-            if (!McmBridge.TryGetSameCultureBrides())
+            if (!McmBridge.TryGetBrideSameCulture() && !McmBridge.TryGetBrideAgeLimit())
             {
                 return true; // option off -> vanilla offers
             }
@@ -49,7 +48,7 @@ internal static class MarriageOfferRestrictionPatch
                 return true;
             }
             Hero bride = currentOfferedOtherClanHero;
-            if (bride.Culture != currentOfferedPlayerClanHero.Culture)
+            if (McmBridge.TryGetBrideSameCulture() && bride.Culture != currentOfferedPlayerClanHero.Culture)
             {
                 Debug.Print("[Bangerlord] Marriage offer for " + currentOfferedPlayerClanHero.Name
                             + " blocked: bride is of a different culture");
@@ -57,12 +56,13 @@ internal static class MarriageOfferRestrictionPatch
                             + " blocked: bride is of a different culture");
                 return false;
             }
-            if (bride.Age < MinChildbearingAge || bride.Age > MaxChildbearingAge)
+            if (McmBridge.TryGetBrideAgeLimit()
+                && (bride.Age < MinChildbearingAge || bride.Age > McmBridge.TryGetBrideMaxAge()))
             {
                 Debug.Print("[Bangerlord] Marriage offer for " + currentOfferedPlayerClanHero.Name
-                            + " blocked: bride is not of childbearing age");
+                            + " blocked: bride is outside the childbearing age limit");
                 ModLog.Info("[Bangerlord] Marriage offer for " + currentOfferedPlayerClanHero.Name
-                            + " blocked: bride is not of childbearing age");
+                            + " blocked: bride is outside the childbearing age limit");
                 return false;
             }
             return true; // suitable bride -> vanilla offer

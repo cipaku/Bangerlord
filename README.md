@@ -31,8 +31,13 @@ Vanilla lets married women of AI clans conceive without meeting their husband: o
 ### Your own marriage conceives while apart (off by default)
 Extends the same 20% daily away-chance to the player's own marriage. Only matters when you play a female character — if you play a male character, your wife is already covered by the clan option above.
 
-### AI marriage offers: same-culture brides of childbearing age only (off by default)
-AI clans send marriage offers for your clan's members on their own. With this option, an offer for one of your clan's men is only let through when the offered bride is of the same culture as the clan member and between 18 and 45 years old (vanilla's childbearing window) — otherwise the offer never appears. Offers for your clan's women (who leave the clan on marriage anyway) and your own marriage are unaffected.
+### Marriage rules (off by default)
+AI clans send marriage offers for your clan's members on their own. Two independent rules, both opt-in, apply to offers for your clan's men:
+
+- **Same-culture brides only** — the offered bride must be of the same culture as the clan member.
+- **Brides of childbearing age only** — the offered bride must be at least 18 and at most the configurable maximum bride age (default 40, vanilla has no upper limit and happily offers women past childbearing age).
+
+Blocked offers never appear; the next day another clan or member can roll again. Offers for your clan's women (who leave the clan on marriage anyway) and your own marriage are unaffected. Blocked offers are logged to Bangerlord.log.
 
 ### Auto-answer event popups (off by default)
 Event popups (the choices that pause the game with 2-4 options) are answered without ever showing the window or pausing the game. Each answered event, the chosen option and its outcome are written to the message log in a distinct purple so you can see the smasher at work. Three presets:
@@ -61,7 +66,9 @@ If no option fits the preset, the least impactful option is chosen: harmful opti
 | Alt + Dismiss All Troops sends troops to clan parties | OFF | Vanilla: Dismiss All Troops on your party screen removes the troops from the game |
 | Player clan couples conceive while apart | OFF | Vanilla: your clan's married women must share a settlement, party or army with their spouse to conceive |
 | Your own marriage conceives while apart | OFF | Vanilla: you must share a settlement, party or army with your spouse to conceive |
-| AI marriage offers: same-culture brides of childbearing age only | OFF | Vanilla: AI clans may offer any bride for your clan's men |
+| AI marriage offers: same-culture brides only | OFF | Vanilla: AI clans may offer any bride for your clan's men |
+| AI marriage offers: brides of childbearing age only | OFF | Vanilla: AI clans may offer brides of any age |
+| Maximum bride age | 40 | Only used while 'brides of childbearing age only' is on |
 | Auto-answer event popups | OFF | Vanilla: event popups appear and pause the game until you pick an option |
 | Auto-answer preset | Bangerlord (priority list) | Preset used by the auto-answer option above |
 | Gold priority threshold | 50000 | Only affects the Bangerlord preset's gold preference |

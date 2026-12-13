@@ -20,7 +20,9 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     private bool _verboseDiagnostics = false;
     private bool _clanPregnancyApart = false;
     private bool _mainHeroPregnancyApart = false;
-    private bool _sameCultureBrides = false;
+    private bool _brideSameCulture = false;
+    private bool _brideAgeLimit = false;
+    private int _brideMaxAge = 40;
     private bool _coastalEmbark = true;
     private bool _perksWorkAtSea = true;
     private bool _autoAnswerEvents = false;
@@ -108,7 +110,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 0,
         RequireRestart = false,
         HintText = "Hold Alt while pressing Transfer All Troops in the post-battle Aftermath screen: taken troops go to your clan's NPC parties instead of you. Busy parties (fighting, sieging, raiding) are skipped, nearest is filled first, leftovers stay with you. Disabled by default.")]
-    [SettingPropertyGroup("Troops", GroupOrder = 3)]
+    [SettingPropertyGroup("Troops", GroupOrder = 4)]
     public bool ClanTroopRouting
     {
         get => _clanTroopRouting;
@@ -126,7 +128,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 1,
         RequireRestart = false,
         HintText = "Hold Alt while pressing Transfer All Troops on your garrison's Manage Troops screen: garrison troops go to your clan's NPC parties — instant evacuation. Militia stay behind, garrison prisoners are not moved. Disabled by default.")]
-    [SettingPropertyGroup("Troops", GroupOrder = 3)]
+    [SettingPropertyGroup("Troops", GroupOrder = 4)]
     public bool GarrisonTroopRouting
     {
         get => _garrisonTroopRouting;
@@ -144,7 +146,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 2,
         RequireRestart = false,
         HintText = "Hold Alt while pressing Dismiss All Troops on your party screen: dismissed troops go to your clan's NPC parties instead of being deleted. Locked troops and heroes are never touched. Without Alt, vanilla dismissal. Disabled by default.")]
-    [SettingPropertyGroup("Troops", GroupOrder = 3)]
+    [SettingPropertyGroup("Troops", GroupOrder = 4)]
     public bool DismissTroopRouting
     {
         get => _dismissTroopRouting;
@@ -162,7 +164,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 0,
         RequireRestart = false,
         HintText = "Answers event popups (the choices that pause the game) without showing them, then writes the event, choice and outcome to the message log in purple. If no option fits the preset, the least impactful option is picked. Disabled by default.")]
-    [SettingPropertyGroup("Events Smasher and Auto Trait Farmer", GroupOrder = 4)]
+    [SettingPropertyGroup("Events Smasher and Auto Trait Farmer", GroupOrder = 5)]
     public bool AutoAnswerEvents
     {
         get => _autoAnswerEvents;
@@ -180,7 +182,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 1,
         RequireRestart = false,
         HintText = "Neutral (least impact): always picks a 'Nothing happens' option if the event has one, otherwise the least impactful option (harmful options avoided). Bangerlord: prefers gold (while below the gold threshold), then renown, influence, relations, positive traits until maxed, troops joining, prisoners, nothing. Bangertoad: prefers negative trait changes, then the most harmful option available, then nothing.")]
-    [SettingPropertyGroup("Events Smasher and Auto Trait Farmer", GroupOrder = 4)]
+    [SettingPropertyGroup("Events Smasher and Auto Trait Farmer", GroupOrder = 5)]
     public Dropdown<string> AutoAnswerPreset
     {
         get => _autoAnswerPreset;
@@ -201,7 +203,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 2,
         RequireRestart = false,
         HintText = "Bangerlord preset prefers gold-earning options only while your gold is below this amount.")]
-    [SettingPropertyGroup("Events Smasher and Auto Trait Farmer", GroupOrder = 4)]
+    [SettingPropertyGroup("Events Smasher and Auto Trait Farmer", GroupOrder = 5)]
     public int GoldPriorityThreshold
     {
         get => _goldPriorityThreshold;
@@ -215,19 +217,58 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         }
     }
 
-    [SettingPropertyBool("AI marriage offers: same-culture brides of childbearing age only",
-        Order = 3,
+    [SettingPropertyBool("AI marriage offers: same-culture brides only",
+        Order = 0,
         RequireRestart = false,
-        HintText = "AI clans only send marriage offers for your clan's men when the offered bride is of the same culture and between 18 and 45 years old. Offers for your clan's women and your own marriage are unaffected. Disabled by default.")]
-    [SettingPropertyGroup("Clan", GroupOrder = 2)]
-    public bool SameCultureBrides
+        HintText = "AI clans only send marriage offers for your clan's men when the offered bride is of the same culture as the clan member. Offers for your clan's women and your own marriage are unaffected. Disabled by default.")]
+    [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
+    public bool BrideSameCulture
     {
-        get => _sameCultureBrides;
+        get => _brideSameCulture;
         set
         {
-            if (_sameCultureBrides != value)
+            if (_brideSameCulture != value)
             {
-                _sameCultureBrides = value;
+                _brideSameCulture = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyBool("AI marriage offers: brides of childbearing age only",
+        Order = 1,
+        RequireRestart = false,
+        HintText = "AI clans only send marriage offers for your clan's men when the offered bride is at least 18 and at most the maximum bride age set below. Vanilla has no upper limit and happily offers women past childbearing age. Disabled by default.")]
+    [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
+    public bool BrideAgeLimit
+    {
+        get => _brideAgeLimit;
+        set
+        {
+            if (_brideAgeLimit != value)
+            {
+                _brideAgeLimit = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [SettingPropertyInteger("Maximum bride age",
+        18,
+        45,
+        "0",
+        Order = 2,
+        RequireRestart = false,
+        HintText = "Maximum age of the bride for AI marriage offers while 'brides of childbearing age only' is enabled. Vanilla's childbearing window ends at 45.")]
+    [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
+    public int BrideMaxAge
+    {
+        get => _brideMaxAge;
+        set
+        {
+            if (_brideMaxAge != value)
+            {
+                _brideMaxAge = value;
                 OnPropertyChanged();
             }
         }
@@ -237,7 +278,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
         Order = 0,
         RequireRestart = false,
         HintText = "When enabled, writes detailed party-screen diagnostics to Documents\\Mount and Blade II Bannerlord\\Bangerlord.log. Leave off unless troubleshooting.")]
-    [SettingPropertyGroup("Diagnostics", GroupOrder = 5)]
+    [SettingPropertyGroup("Diagnostics", GroupOrder = 6)]
     public bool VerboseDiagnostics
     {
         get => _verboseDiagnostics;
@@ -252,10 +293,10 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     }
 
     [SettingPropertyBool("Player clan couples conceive while apart",
-        Order = 1,
+        Order = 3,
         RequireRestart = false,
         HintText = "Gives your clan's married women the same 20% daily chance AI-clan wives have to conceive without meeting their husband. Disabled by default.")]
-    [SettingPropertyGroup("Clan", GroupOrder = 2)]
+    [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
     public bool ClanPregnancyApart
     {
         get => _clanPregnancyApart;
@@ -270,10 +311,10 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     }
 
     [SettingPropertyBool("Your own marriage conceives while apart",
-        Order = 2,
+        Order = 4,
         RequireRestart = false,
         HintText = "Same away-chance for your own marriage. Only matters for a female character — a male character's wife is already covered by the option above. Disabled by default.")]
-    [SettingPropertyGroup("Clan", GroupOrder = 2)]
+    [SettingPropertyGroup("Marriage rules", GroupOrder = 3)]
     public bool MainHeroPregnancyApart
     {
         get => _mainHeroPregnancyApart;
