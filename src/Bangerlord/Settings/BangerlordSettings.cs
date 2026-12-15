@@ -390,7 +390,7 @@ public sealed class BangerlordSettings : AttributeGlobalSettings<BangerlordSetti
     [SettingPropertyBool("Companion creator enabled",
         Order = 0,
         RequireRestart = false,
-        HintText = "Master switch for the companion creator below. When on, the Create button spawns a companion from a vanilla wanderer template and hires them straight into your clan (vanilla hiring price), if a companion slot is free. Disabled by default.")]
+        HintText = "Master switch for the companion creator below. When on, the Create button (or Ctrl+Alt+C on the campaign map) spawns a companion from a vanilla wanderer template and hires them straight into your clan (vanilla hiring price), if a companion slot is free. Disabled by default.")]
     [SettingPropertyGroup("Companion Creator", GroupOrder = 0)]
     public bool CompanionCreatorEnabled
     {
