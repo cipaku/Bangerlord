@@ -54,14 +54,14 @@ public class SubModule : MBSubModuleBase
         base.OnApplicationTick(dt);
         try
         {
-            // Companion creator hotkey: Ctrl+Alt+C on the campaign map.
+            // Companion creator hotkey: Ctrl+Alt+P on the campaign map.
             // Safety nets: the MCM master toggle must be on (checked inside
             // CreateFromSettings), edge-triggered so holding the combo cannot
             // multi-fire, and map-state only so it never fires in missions or
             // menus (e.g. while typing in MCM text fields).
             bool down = Input.IsKeyDown(InputKey.LeftControl)
                 && (Input.IsKeyDown(InputKey.LeftAlt) || Input.IsKeyDown(InputKey.RightAlt))
-                && Input.IsKeyDown(InputKey.C);
+                && Input.IsKeyDown(InputKey.P);
             if (down && !_companionHotkeyWasDown
                 && Campaign.Current != null
                 && Hero.MainHero != null
